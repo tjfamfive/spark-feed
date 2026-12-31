@@ -125,7 +125,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .story small{font-size:12px;width:80px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:manual;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .story.on small{font-weight:700}
 .story .ring{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s ease}
-.story.on .ring{background:#FF7A00;box-shadow:0 0 0 2px #FF7A00,0 6px 14px rgba(255,122,0,.4);transform:scale(1.12) translateY(-2px)}
+.story.on .ring{background:#FF7A00;box-shadow:0 0 0 2px #FF7A00,0 6px 14px rgba(255,122,0,.4);transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.story .ring{transition:none}}
 .story.off .ring{background:var(--line)}
 .post{max-width:470px;margin:0 auto 6px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -1171,7 +1171,7 @@ function renderStories(){
  const tb=$("tbar");if(tb){if(focusT&&T[focusT]){tb.hidden=false;tb.innerHTML=`<b>${esc(T[focusT][0])}</b><button class="btn pinbtn${isPin(focusT)?" on":""}" id="pinBtn" type="button" aria-pressed="${isPin(focusT)}">${PIN_SVG}${isPin(focusT)?"Pinned":"Pin topic"}</button>`}else{tb.hidden=true;tb.innerHTML=""}}
 }
 $("stories").addEventListener("click",e=>{if(e.target.closest("#stRand")){randomTopic();return}if(e.target.closest("#stAdd")){$("nTopics").click();setTimeout(()=>{const i=$("ctName");i.scrollIntoView({block:"center"});i.focus()},60);return}
- const b=e.target.closest("[data-s]");if(!b)return;focusT=b.dataset.s||null;if(focusT)useT(focusT);renderStories();rebuild();window.scrollTo({top:0});const on=$("stories").querySelector(".story.on");if(on)on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+ const b=e.target.closest("[data-s]");if(!b)return;focusT=b.dataset.s||null;if(focusT)useT(focusT);renderStories();rebuild();window.scrollTo({top:0})});
 
 /* ---------- feed ---------- */
 const feed=$("feed");
