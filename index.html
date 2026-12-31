@@ -1282,7 +1282,7 @@ const feedNow=why=>({why,els:[...feed.children],q:new Set(queued),y:window.scrol
 const stamp=()=>{shownAs={t:focusT,k:kinds.slice()}};
 function undoRefresh(){
  if(rfCancel){rfCancel();toast("Refresh stopped");return}
- const o=past.pop();if(!o){toast("Nothing to go back to. Hold the logo to refresh");return}
+ const o=past.pop();if(!o){toast("Nothing to go back to. Tap the logo to refresh");return}
  stopSay();const other=o.t!==focusT||o.k.join()!==kinds.join();
  if(other){focusT=o.t&&T[o.t]&&!T[o.t][3]?o.t:null;kinds=o.k.slice();sv("kinds",kinds);renderMode();renderStories()}
  feed.replaceChildren(...o.els.filter(e=>!HID[e.dataset.id]));queued.clear();o.q.forEach(id=>queued.add(id));stamp();refreshHearts();new Set(o.els.map(e=>e.dataset.id).filter(Boolean)).forEach(paintDid);
@@ -1490,7 +1490,7 @@ async function refreshFeed(){const b=document.querySelector(".logo");if(b.classL
  rebuild("refresh");window.scrollTo({top:0,behavior:"smooth"});
  const A=window.SparkAndroid;
  if(A&&typeof A.checkUpdate==="function"){try{A.checkUpdate()}catch(e){toast("Feed refreshed")}}
- else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed. Tap the logo to go back");
+ else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed. Hold the logo to go back");
  setTimeout(()=>b.classList.remove("rf"),A?1500:700)}
 $("picDl").onclick=savePic;
 $("nTopics").addEventListener("click",()=>{$("rvtog").checked=rvOn;$("lrtog").checked=learnOn;lrNote()});
@@ -1668,18 +1668,18 @@ async function onPost(e){
 }
 feed.addEventListener("click",onPost);$("savedBody").addEventListener("click",onPost);$("searchBody").addEventListener("click",onPost);
 
-persistFavs();persistDids();renderStories();more();
+persistFavs();persistDids();renderStories();stamp();more();
 
-/* ---------- hold the logo: the tagline flashes and the feed refreshes. Tap it: undo the refresh ---------- */
+/* ---------- tap the logo: refresh and jump to the top. Hold it: the tagline flashes and the feed goes back ---------- */
 {const lg=document.querySelector(".logo");let hold=0,last=0,held=false;
- const flash=()=>{last=Date.now();held=true;refreshFeed();const w=lg.querySelector(".lgw");w.classList.remove("zap");void w.offsetWidth;w.classList.add("zap");
+ const flash=()=>{last=Date.now();held=true;undoRefresh();const w=lg.querySelector(".lgw");w.classList.remove("zap");void w.offsetWidth;w.classList.add("zap");
   const t=lg.querySelector(".lgt");if(t&&getComputedStyle(t).display!=="none"){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");return}
   let f=lg.querySelector(".lgflash");if(f)f.remove();f=document.createElement("span");f.className="lgflash";f.setAttribute("role","status");f.textContent="One spark can light the way.";lg.appendChild(f);setTimeout(()=>f.remove(),2900)};
  lg.addEventListener("pointerdown",()=>{held=false;clearTimeout(hold);hold=setTimeout(flash,450)});
  for(const ev of ["pointerup","pointerleave","pointercancel"])lg.addEventListener(ev,()=>clearTimeout(hold));
- lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(Date.now()-last>800)flash()});
- lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Hold to refresh the feed, tap to undo");lg.tabIndex=0;
- lg.addEventListener("click",()=>{if(held){held=false;return}undoRefresh()});
+ lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(!held)flash()});
+ lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Tap to refresh the feed, hold to go back");lg.tabIndex=0;
+ lg.addEventListener("click",()=>{if(held){held=false;return}refreshFeed()});
  lg.addEventListener("keydown",e=>{if(e.key==="Enter")refreshFeed();else if(e.key==="Backspace")undoRefresh()});}
 
 /* ---------- Android app: new quotes from ZenQuotes when the built-in posts run out and the phone is online ---------- */
