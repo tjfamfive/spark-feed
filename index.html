@@ -41,7 +41,7 @@
   window.__sparkNet = function (id, status, body) { var p = nets[id]; if (!p) return; delete nets[id]; status >= 200 && status < 300 ? p[0](body) : p[1](new Error("HTTP " + status)); };
   // Back button: close whatever sheet is open first.
   window.sparkBack = function () {
-    var pairs = [["picv", "picClose"], ["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["lib", "closeLib"], ["sheet", "done"]];
+    var pairs = [["postMenu", "pmCancel"], ["picv", "picClose"], ["search", "closeSearch"], ["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["lib", "closeLib"], ["sheet", "done"]];
     for (var i = 0; i < pairs.length; i++) { var o = document.getElementById(pairs[i][0]), b = document.getElementById(pairs[i][1]); if (o && !o.hidden && b) { b.click(); return true; } }
     return false;
   };
@@ -175,6 +175,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ov{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding-bottom:40px}
 .ov[hidden],#busy[hidden]{display:none}
 #busyStop{min-height:32px;min-width:0;padding:0 12px;font-size:15px}
+.ph .more{margin-left:auto;width:40px;height:40px;color:var(--mute)}
+.sheetm{background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheetm[hidden]{display:none}
+.pm{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.pmt{margin:0 0 4px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .btn{width:100%}
+#snack{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;border-radius:22px;font-weight:700;z-index:21;display:flex;gap:12px;align-items:center;max-width:92vw}
+#snack[hidden]{display:none}
+#snack button{border:0;background:transparent;color:#FFB224;font-weight:800;font-size:16px;padding:8px 12px;cursor:pointer}
+.bk{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:8px}
+.bk .row{display:flex;gap:10px}.bk .row .btn{flex:1}
+.books{display:flex;flex-direction:column;gap:10px}
+.book{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft)}
+.book .bt{flex:1;min-width:0}.book b{display:block;font-size:16px}.book small{color:var(--mute);font-size:14px}
+.book a{flex:none;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:10px;background:var(--bg)}
 #busyStop[hidden],#albumBtn[hidden],#albumTip[hidden]{display:none}
 .ovh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .ovh h2{margin:0 auto 0 0;font-size:20px}
@@ -234,6 +249,7 @@ textarea.in{min-height:110px;resize:vertical}
 <body>
 <header class="top">
   <div class="logo"><span class="lgw">Spark<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 26 L20 14 M14 36 L30 33 M4 18 L6 4" stroke="#FFB224" stroke-width="5" stroke-linecap="round" fill="none"/></svg></span><span class="lgt">One spark can light the way.</span></div>
+  <button class="ib" id="tSearch" aria-label="Search posts" title="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="ib" id="tSort" aria-label="Sort topics" title="Sort topics"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button>
   <label class="ib" id="tPhotos" aria-label="Add photos" title="Add photos"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><input type="file" class="pick" accept="image/*" multiple aria-label="Add photos"></label>
   <button class="ib" id="tAdd" aria-label="Add a post"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg></button>
@@ -272,6 +288,10 @@ textarea.in{min-height:110px;resize:vertical}
     <p class="note">Now and then a post you saved comes back as “Remember this?”: after about 2 days, then 5, 12 and 30 days, so the ideas stick.</p>
     <label class="sw"><input type="checkbox" id="lrtog"> Learn what I like</label>
     <p class="note" id="lrnote"></p><button class="btn" id="lrReset" style="margin:-8px 0 18px">Start over</button>
+    <div class="bk"><b>Hidden posts</b><p class="note" id="hidNote" style="margin:6px 0 10px"></p><button class="btn" id="hidReset">Show hidden posts again</button></div>
+    <div class="bk"><b>Back up your saves</b><p class="note" id="bkNote" style="margin:6px 0 10px">Saves a file with your saved posts, your own posts, topics, pins and settings. Keep it in Google Drive or Downloads, and restore it on any phone.</p>
+     <label class="sw" style="margin:0 0 10px"><input type="checkbox" id="bkPhotos"> Include my photos (bigger file)</label>
+     <div class="row"><button class="btn pri" id="bkSave">Back up</button><label class="btn" id="bkRestoreL" style="position:relative;cursor:pointer"><input type="file" id="bkFile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer">Restore</label></div></div>
     <label class="sw"><input type="checkbox" id="aitog"> Endless fresh posts</label>
     <p class="note" id="ainote" style="margin-top:22px">When you’ve seen every built-in post in your topics, Claude writes new ones so the feed never runs out. They’re paraphrased ideas from real books; Bible verses come from the public-domain World English Bible.</p>
   </div>
@@ -281,6 +301,19 @@ textarea.in{min-height:110px;resize:vertical}
   <div class="ovh"><h2>Your picture</h2><button class="btn" id="picClose">Close</button></div>
   <div class="wrap"><img id="picImg" alt="This post as a picture"><p class="note" id="picNote"></p><button class="btn pri" id="picDl">Save picture</button></div>
 </div>
+
+<div id="search" class="ov" hidden>
+  <div class="ovh"><h2>Search</h2><button class="btn" id="closeSearch">Close</button></div>
+  <div class="wrap"><input class="in" id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Try “stop-loss”, “Seneca” or “sleep”" aria-label="Search all posts"><p class="note" id="sNote" style="margin:10px 0 12px"></p><div id="searchBody"></div></div>
+</div>
+
+<div id="postMenu" class="ov sheetm" hidden>
+  <div class="pm"><p class="pmt" id="pmTitle">This post</p>
+   <button class="btn" data-hide="wrong">Wrong quote, fact or credit</button>
+   <button class="btn" data-hide="meh">Not for me</button>
+   <button class="btn" id="pmCancel">Cancel</button></div>
+</div>
+<div id="snack" role="status" hidden><span id="snackTxt"></span><button id="snackUndo" type="button">Undo</button></div>
 
 <div id="saved" class="ov" hidden>
   <div class="ovh"><h2 id="savedTitle">Saved</h2><button class="btn" id="closeSaved">Close</button></div>
@@ -1091,7 +1124,7 @@ if(TTS){try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speech
 
 const DAILY=[],COMM=[];const all=()=>lib.concat(gen,[...mine.values()],DAILY,COMM);
 const act=()=>focusT?[focusT]:topics;
-const unseen=()=>all().filter(p=>(p.c&&!focusT||act().includes(p.t))&&kindOk(p)&&!seen.has(p.id)&&!queued.has(p.id));
+const unseen=()=>all().filter(p=>(p.c&&!focusT||act().includes(p.t))&&kindOk(p)&&!seen.has(p.id)&&!queued.has(p.id)&&!HID[p.id]);
 const aiReady=()=>sample&&aiOn&&Date.now()>cooldown;
 
 /* ---------- stories ---------- */
@@ -1116,7 +1149,7 @@ const IS=`<svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><pa
 const card=p=>p.c?cardC(p):card0(p),card0=p=>{byId.set(p.id,p);const own=p.id[0]==="M",on=favs.has(p.id),x=String(p.x||""),shown=!(okImg(p.img||(mine.get(p.id)||{}).img)&&!p.ov);
  const capTxt=(!shown||x.length>260)&&x?` <span class="t">${p.k==="q"?"“"+esc(x)+"”":esc(x)}</span>`:"";
  return `<article class="post${p.rv?" rv":""}" data-id="${esc(p.id)}" style="--acc:${acc(p.t)}">
-<div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span>${own?"<b>You</b>":avatar(p.t)}</span></span><span class="who"><b>${own?"You":esc(T[p.t][0])}</b><small>${p.rv?"Remember this? · saved "+esc(ago(p.at)):esc(own?T[p.t][0]:author(p))}</small></span></div>
+<div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span>${own?"<b>You</b>":avatar(p.t)}</span></span><span class="who"><b>${own?"You":esc(T[p.t][0])}</b><small>${p.rv?"Remember this? · saved "+esc(ago(p.at)):esc(own?T[p.t][0]:author(p))}</small></span>${own?"":`<button class="ib more" data-a="more" aria-label="More options for this post"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>`}</div>
 <div class="img">${art(p)}${p.rv?`<span class="vtag rvt">↺ Remember this?</span>`:""}</div>
 <div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${x?`<button class="ib" data-a="pic" aria-label="Share as picture">${ISH}</button>`:""}${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
 <div class="cap"><p><b>${own?"You":esc(T[p.t][0])}</b>${capTxt}${p.s?` <span class="src">${own?"Credit: ":"From "}${esc(p.s)}</span>`:""}</p>${(p.y||LY.get(p.id))?`<div class="try"><b>Try this:</b> ${esc(p.y||LY.get(p.id))}</div>`:""}${own?`<button class="del" data-a="share">Share with everyone</button> <button class="del" data-a="del">Delete my post</button>`:""}</div></article>`};
@@ -1270,9 +1303,15 @@ async function syncPhot(){const rp=new Set(),before=phot.length;const have=new M
 
 /* ---------- saved ---------- */
 let tab="saved";
+function readingList(){const m=new Map();
+ for(const p of favs.values()){const s=String(p.s||"");if(!s.includes("—"))continue;const [title,author]=s.split("—").map(x=>x.trim());if(!title||!author)continue;
+  const k=fold(title)+"|"+fold(author);const b=m.get(k)||{title,author,n:0,topics:[],at:0};b.n++;const tn=T[p.t]&&T[p.t][0];if(tn&&!b.topics.includes(tn))b.topics.push(tn);b.at=Math.max(b.at,p.at||0);m.set(k,b)}
+ return [...m.values()].sort((a,b)=>b.n-a.n||b.at-a.at)}
 function renderSaved(){
- $("savedTitle").textContent=tab==="saved"?`Saved · ${favs.size}`:`My posts · ${mine.size}`;
- $("savedTabs").innerHTML=`<button class="chip${tab==="saved"?" on":""}" data-tab="saved">Saved</button><button class="chip${tab==="mine"?" on":""}" data-tab="mine">My posts</button>`;
+ const books=readingList();
+ $("savedTitle").textContent=tab==="saved"?`Saved · ${favs.size}`:tab==="books"?`Reading list · ${books.length}`:`My posts · ${mine.size}`;
+ $("savedTabs").innerHTML=`<button class="chip${tab==="saved"?" on":""}" data-tab="saved">Saved</button><button class="chip${tab==="books"?" on":""}" data-tab="books">Books</button><button class="chip${tab==="mine"?" on":""}" data-tab="mine">My posts</button>`;
+ if(tab==="books"){$("savedBody").innerHTML=books.length?`<p class="note" style="margin:0 0 12px">The books behind the posts you saved, most saved first.</p><div class="books">${books.map(b=>`<div class="book"><div class="bt"><b>${esc(b.title)}</b><small>${esc(b.author)} · ${b.n} saved${b.topics.length?" · "+esc(b.topics.slice(0,2).join(", ")):""}</small></div><a href="https://www.google.com/search?tbm=bks&q=${encodeURIComponent(b.title+" "+b.author)}" target="_blank" rel="noopener">Look it up</a></div>`).join("")}</div>`:`<div class="empty">No books yet.<br>Save posts that come from a book, and they’ll show up here.</div>`;return}
  const list=[...(tab==="saved"?favs:mine).values()].sort((a,b)=>(b.at||0)-(a.at||0));
  $("savedBody").innerHTML=list.length?`<div class="grid">${list.map(p=>`<button class="cell" data-open="${esc(p.id)}" aria-label="${esc(String(p.x).slice(0,60))}">${art(p)}</button>`).join("")}</div>`
   :`<div class="empty">${tab==="saved"?"Nothing saved yet.<br>Double-tap a picture or tap the heart to save a post.":"No posts yet.<br>Tap + to add one from a screenshot."}</div>`;
@@ -1293,6 +1332,64 @@ $("lrtog").onchange=e=>{learnOn=e.target.checked;sv("learnOn",learnOn);lrNote();
 $("rvtog").onchange=e=>{rvOn=e.target.checked;sv("rvOn",rvOn);toast(rvOn?"Saved posts will come back now and then":"Saved posts won’t come back")};
 $("lrReset").onclick=()=>{TS={};sv("tscore",TS);DW.clear();lrNote();toast("Starting over")};
 $("picClose").onclick=()=>{$("picv").hidden=true};
+/* ---------- hide a post (wrong or not for me) ---------- */
+let HID=ld("hidden",{}),pmPost=null,snackT=0,lastHide=null;
+const hidNote=()=>{const n=Object.keys(HID).length;$("hidNote").textContent=n?`${n} post${n>1?"s":""} hidden from your feed.`:"Posts you hide with the … button on a post stay out of your feed.";$("hidReset").hidden=!n};
+function snack(msg,undo){$("snackTxt").textContent=msg;$("snack").hidden=false;$("snackUndo").hidden=!undo;$("snackUndo").onclick=()=>{$("snack").hidden=true;undo&&undo()};clearTimeout(snackT);snackT=setTimeout(()=>{$("snack").hidden=true},4500)}
+function openMenu(p){pmPost=p;$("pmTitle").textContent=String(p.x||"").slice(0,80);$("postMenu").hidden=false}
+$("pmCancel").onclick=()=>{$("postMenu").hidden=true};
+$("postMenu").addEventListener("click",e=>{if(e.target.id==="postMenu"){$("postMenu").hidden=true;return}const b=e.target.closest("[data-hide]");if(!b||!pmPost)return;const p=pmPost,why=b.dataset.hide;$("postMenu").hidden=true;
+ HID[p.id]={w:why,t:p.t,s:p.s||"",x:String(p.x||"").slice(0,120),at:Date.now()};sv("hidden",HID);if(why==="meh")bump(p.t,-1.5);
+ const els=[...document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"]`)];els.forEach(el=>{el.style.display="none"});
+ snack(why==="wrong"?"Hidden. Thanks for flagging it.":"Hidden. You’ll see less like this.",()=>{delete HID[p.id];sv("hidden",HID);if(why==="meh")bump(p.t,1.5);els.forEach(el=>{el.style.display=""})});
+ if(nearEnd())more()});
+$("hidReset").onclick=()=>{HID={};sv("hidden",HID);hidNote();libDirty=true;toast("Hidden posts will show again")};
+/* ---------- search ---------- */
+const fold=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"');
+let sqT=0;
+function runSearch(){const q=fold($("sq").value).trim(),words=q.split(/\s+/).filter(w=>w.length>1);const body=$("searchBody");
+ if(!words.length){$("sNote").textContent="Searches every post: the words, the book, the author and the topic.";body.innerHTML="";return}
+ const seenIds=new Set(),hits=[];
+ for(const p of [...favs.values(),...all(),...mine.values()]){if(!p||!p.x||seenIds.has(p.id)||HID[p.id]||!T[p.t])continue;seenIds.add(p.id);
+  const txt=fold(p.x),hay=txt+" "+fold(p.s)+" "+fold(T[p.t][0])+(p.k==="l"?" lesson":p.k==="q"?" quote":" idea");
+  if(words.every(w=>hay.includes(w)))hits.push([(txt.includes(q)?3:0)+(favs.has(p.id)?1:0)+words.filter(w=>txt.includes(w)).length/words.length,p])}
+ hits.sort((a,b)=>b[0]-a[0]);const shown=hits.slice(0,40).map(h=>h[1]);
+ $("sNote").textContent=hits.length?(hits.length>40?`Showing the best 40 of ${hits.length} posts.`:`${hits.length} post${hits.length>1?"s":""} found.`):"No posts match. Try fewer or different words.";
+ body.innerHTML=shown.map(card).join("")}
+$("sq").addEventListener("input",()=>{clearTimeout(sqT);sqT=setTimeout(runSearch,250)});
+$("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(sqT);runSearch();$("sq").blur()}});
+$("tSearch").onclick=()=>{$("search").hidden=false;runSearch();setTimeout(()=>$("sq").focus(),60)};
+$("closeSearch").onclick=()=>{$("search").hidden=true};
+/* ---------- back up and restore ---------- */
+const BK_KEYS=["favs","mine","custom","pins","topics","kinds","learnOn","rvOn","tscore","rev","tuse","tsort","tz","vidOn","sayRate","defOn","defOff","ai","aiAuto","hidden"];
+const bkApp=()=>{const A=window.SparkAndroid;return A&&typeof A.saveBegin==="function"?A:null};
+function bkSetup(){const A=window.SparkAndroid,ok=!A||bkApp();$("bkSave").disabled=!ok;$("bkRestoreL").style.display=ok?"":"none";
+ if(!ok)$("bkNote").textContent="To back up your saves, install the newest Spark app.";}
+async function backup(){const b=$("bkSave");if(b.disabled)return;b.disabled=true;const was=b.textContent;b.textContent="Making backup…";
+ try{const ls={};for(const k of BK_KEYS){const v=ld(k,undefined);if(v!==undefined)ls[k]=v}
+  let photos=[];if($("bkPhotos").checked)photos=phot.slice();
+  const day=new Date().toISOString().slice(0,10),name=`spark-backup-${day}.json`,txt=JSON.stringify({app:"spark-feed",v:1,made:new Date().toISOString(),data:ls,photos});
+  const A=bkApp();
+  if(A){if(!A.saveBegin(name,"application/json"))throw new Error("begin");for(let i=0;i<txt.length;i+=1000000)if(!A.saveChunk(txt.slice(i,i+1000000)))throw new Error("chunk");A.saveEnd();return}
+  const blob=new Blob([txt],{type:"application/json"});
+  if(DL){try{await DL.save({filename:name,data:blob});toast("Backup saved")}catch(e){const c=e&&e.code;if(c!=="declined")toast(c==="host_unavailable"?"This app can’t save files. Open Spark in a browser to back up.":"Couldn’t save the backup")}return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Backup saved")}
+ catch(e){toast("Couldn’t make the backup")}finally{b.textContent=was;b.disabled=false}}
+window.sparkSaved=ok=>{toast(ok?"Backup saved":"Backup not saved")};
+async function restore(file){if(!file)return;let j;try{j=JSON.parse(await file.text())}catch(e){toast("That isn’t a Spark backup file");return}
+ if(!j||j.app!=="spark-feed"||typeof j.data!=="object"){toast("That isn’t a Spark backup file");return}
+ const d=j.data,n={favs:0,mine:0,photos:0};const byKey=(a,k)=>new Map((Array.isArray(a)?a:[]).filter(x=>x&&x[k]).map(x=>[x[k],x]));
+ for(const key of ["favs","mine"]){const cur=byKey(ld(key,[]),"id");for(const [id,x] of byKey(d[key],"id"))if(!cur.has(id)){cur.set(id,x);n[key]++}sv(key,[...cur.values()])}
+ {const cur=byKey(ld("custom",[]),"k");for(const [k,x] of byKey(d.custom,"k"))if(!cur.has(k))cur.set(k,x);sv("custom",[...cur.values()])}
+ for(const key of ["pins","topics","defOff"]){const cur=ld(key,null);if(Array.isArray(d[key]))sv(key,cur?[...new Set(cur.concat(d[key]))]:d[key])}
+ for(const key of ["tscore","rev","tuse","hidden"])if(d[key]&&typeof d[key]==="object")sv(key,Object.assign({},d[key],ld(key,{})));
+ for(const key of ["kinds","learnOn","rvOn","tsort","tz","vidOn","sayRate","defOn","ai","aiAuto"])if(d[key]!==undefined&&ld(key,undefined)===undefined)sv(key,d[key]);
+ if(Array.isArray(j.photos)&&j.photos.length){const have=new Set(phot.map(x=>x.id)),add=j.photos.filter(x=>x&&x.id&&okImg(x.img)&&!have.has(x.id));n.photos=add.length;
+  if(add.length){try{if(PDB.on)await PDB.putMany(add);else{phot=phot.concat(add);persistPhot()}}catch(e){toast("Couldn’t restore the photos");return}}}
+ toast(`Restored ${n.favs} saved post${n.favs===1?"":"s"}${n.mine?`, ${n.mine} of your posts`:""}${n.photos?`, ${n.photos} photos`:""}. Reloading…`);setTimeout(()=>location.reload(),1600)}
+$("bkSave").onclick=backup;
+$("bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];restore(f).finally(()=>{e.target.value=""})};
+$("nTopics").addEventListener("click",()=>{hidNote();bkSetup()});
 const plural=(n,w)=>n+" new "+w+(n===1?"":"s");
 async function refreshFeed(){const b=document.querySelector(".logo");if(b.classList.contains("rf"))return;b.classList.add("rf");window.__refreshAt=Date.now();
  let n=0,ph=0;try{[n,ph]=await Promise.all([loadDaily().catch(()=>0),loadPhotos().catch(()=>0)])}catch(e){}
@@ -1467,13 +1564,14 @@ async function onPost(e){
   if(a==="fav"){const on=!favs.has(p.id);setFav(p,on);if(on)bump(p.t,3);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"] .heart`).forEach(x=>x.classList.toggle("on",on));if(on)toast("Saved")}
   else if(a==="say"){if(sayId!==p.id)bump(p.t,1);say(p)}
   else if(a==="pic")sharePic(p,b.closest(".post"));
+  else if(a==="more")openMenu(p);
   else if(a==="copy"){try{await navigator.clipboard.writeText(`${p.x}${p.s?"\n— "+p.s:""}`);bump(p.t,2);toast("Copied. Paste it anywhere to share.")}catch(err){toast("Couldn’t copy on this device")}}
   else if(a==="del"){if(delArm!==p.id){delArm=p.id;b.textContent="Tap again to delete";return}mine.delete(p.id);persistMine();if(mineCol)write(()=>mineCol.doc(p.id).delete());if(favs.has(p.id))setFav(p,false);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"]`).forEach(x=>x.remove());if(!$("saved").hidden)renderSaved();toast("Deleted")}
   return}
  const im=e.target.closest(".img");if(!im)return;const now=Date.now();
  if(p.id===tapId&&now-tapT<330){setFav(p,true);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"] .heart`).forEach(x=>x.classList.add("on"));burst(im);tapT=0}else{tapT=now;tapId=p.id}
 }
-feed.addEventListener("click",onPost);$("savedBody").addEventListener("click",onPost);
+feed.addEventListener("click",onPost);$("savedBody").addEventListener("click",onPost);$("searchBody").addEventListener("click",onPost);
 
 persistFavs();renderStories();more();
 
