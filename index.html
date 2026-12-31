@@ -41,7 +41,7 @@
   window.__sparkNet = function (id, status, body) { var p = nets[id]; if (!p) return; delete nets[id]; status >= 200 && status < 300 ? p[0](body) : p[1](new Error("HTTP " + status)); };
   // Back button: close whatever sheet is open first.
   window.sparkBack = function () {
-    var pairs = [["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["lib", "closeLib"], ["sheet", "done"]];
+    var pairs = [["picv", "picClose"], ["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["lib", "closeLib"], ["sheet", "done"]];
     for (var i = 0; i < pairs.length; i++) { var o = document.getElementById(pairs[i][0]), b = document.getElementById(pairs[i][1]); if (o && !o.hidden && b) { b.click(); return true; } }
     return false;
   };
@@ -139,6 +139,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .post.live .img img.bg{animation:kb 16s ease-out forwards}
 .img video.bg,.cell video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .vtag{position:absolute;top:3cqw;right:3cqw;z-index:3;display:flex;align-items:center;gap:1cqw;padding:1cqw 2.2cqw;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:2.8cqw;font-weight:700;pointer-events:none}
+.rvt{left:3cqw;right:auto;background:#FFB224;color:#1a1a20}
+#picImg{width:100%;border-radius:14px;display:block;background:#222}
+#picDl{display:block;text-align:center;margin-top:12px}
+#picDl[hidden]{display:none}
 .vtag svg{width:3cqw;height:3cqw;fill:#fff}
 .acts .ib.say.on .ic{stroke:#3b82f6}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.5%,-1%)}}
@@ -258,9 +262,18 @@ textarea.in{min-height:110px;resize:vertical}
      <div class="chips" id="chips"></div>
     <label class="sw"><input type="checkbox" id="vidtog"> Video posts</label>
     <p class="note" id="vidnote">Some posts play a short, silent clip behind the words while they’re on screen. New clips are added every day.</p>
+    <label class="sw"><input type="checkbox" id="rvtog"> Bring back saved posts</label>
+    <p class="note">Now and then a post you saved comes back as “Remember this?”: after about 2 days, then 5, 12 and 30 days, so the ideas stick.</p>
+    <label class="sw"><input type="checkbox" id="lrtog"> Learn what I like</label>
+    <p class="note" id="lrnote"></p><button class="btn" id="lrReset" style="margin:-8px 0 18px">Start over</button>
     <label class="sw"><input type="checkbox" id="aitog"> Endless fresh posts</label>
     <p class="note" id="ainote" style="margin-top:22px">When you’ve seen every built-in post in your topics, Claude writes new ones so the feed never runs out. They’re paraphrased ideas from real books; Bible verses come from the public-domain World English Bible.</p>
   </div>
+</div>
+
+<div id="picv" class="ov" hidden>
+  <div class="ovh"><h2>Your picture</h2><button class="btn" id="picClose">Close</button></div>
+  <div class="wrap"><img id="picImg" alt="This post as a picture"><p class="note" id="picNote"></p><a class="btn pri" id="picDl" download="spark.jpg">Download</a></div>
 </div>
 
 <div id="saved" class="ov" hidden>
@@ -993,23 +1006,80 @@ const feed=$("feed");
 const IH=`<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3c.7-1.2 2.1-2.3 4.1-2.3 3.4 0 5.2 3.6 3.7 6.4C19 15.6 12 20 12 20z"/></svg>`;
 const IP=`<svg class="ic" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>`;
 const IB=`<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
+const ISH=`<svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 const IS=`<svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 const card=p=>p.c?cardC(p):card0(p),card0=p=>{byId.set(p.id,p);const own=p.id[0]==="M",on=favs.has(p.id),x=String(p.x||""),shown=!(okImg(p.img||(mine.get(p.id)||{}).img)&&!p.ov);
  const capTxt=(!shown||x.length>260)&&x?` <span class="t">${p.k==="q"?"“"+esc(x)+"”":esc(x)}</span>`:"";
- return `<article class="post" data-id="${esc(p.id)}" style="--acc:${acc(p.t)}">
-<div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span>${own?"<b>You</b>":avatar(p.t)}</span></span><span class="who"><b>${own?"You":esc(T[p.t][0])}</b><small>${esc(own?T[p.t][0]:author(p))}</small></span></div>
-<div class="img">${art(p)}</div>
-<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
+ return `<article class="post${p.rv?" rv":""}" data-id="${esc(p.id)}" style="--acc:${acc(p.t)}">
+<div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span>${own?"<b>You</b>":avatar(p.t)}</span></span><span class="who"><b>${own?"You":esc(T[p.t][0])}</b><small>${p.rv?"Remember this? · saved "+esc(ago(p.at)):esc(own?T[p.t][0]:author(p))}</small></span></div>
+<div class="img">${art(p)}${p.rv?`<span class="vtag rvt">↺ Remember this?</span>`:""}</div>
+<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${x?`<button class="ib" data-a="pic" aria-label="Share as picture">${ISH}</button>`:""}${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
 <div class="cap"><p><b>${own?"You":esc(T[p.t][0])}</b>${capTxt}${p.s?` <span class="src">${own?"Credit: ":"From "}${esc(p.s)}</span>`:""}</p>${(p.y||LY.get(p.id))?`<div class="try"><b>Try this:</b> ${esc(p.y||LY.get(p.id))}</div>`:""}${own?`<button class="del" data-a="share">Share with everyone</button> <button class="del" data-a="del">Delete my post</button>`:""}</div></article>`};
 
-const seenIO=new IntersectionObserver(es=>{for(const e of es){e.target.classList.toggle("live",e.isIntersecting);playVids(e.target,e.isIntersecting)}for(const e of es)if(e.isIntersecting){const id=e.target.dataset.id;if(id&&!seen.has(id)){seen.add(id);sv("seen",[...seen].slice(-4000))}}},{threshold:0.6});
+const seenIO=new IntersectionObserver(es=>{for(const e of es){dwell(e);e.target.classList.toggle("live",e.isIntersecting);playVids(e.target,e.isIntersecting)}for(const e of es)if(e.isIntersecting){const id=e.target.dataset.id;if(id&&!seen.has(id)){seen.add(id);sv("seen",[...seen].slice(-4000))}}},{threshold:0.6});
 const sentIO=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:"1400px 0px"});
 sentIO.observe($("sent"));
 const nearEnd=()=>$("sent").getBoundingClientRect().top<innerHeight+1400;
+/* ---------- smart feed: learn which topics you like, bring back saved posts ---------- */
+let learnOn=ld("learnOn",true),rvOn=ld("rvOn",true),TS=ld("tscore",{}),REV=ld("rev",{}),sinceRv=0,tsT=0;
+(function(){const d=Math.floor(Date.now()/864e5),last=ld("tsDay",0);if(last&&d>last){const f=Math.pow(.97,Math.min(d-last,365));for(const k in TS)TS[k]=Math.round(TS[k]*f*100)/100;sv("tscore",TS)}if(d!==last)sv("tsDay",d)})();
+function bump(t,n){if(!t||!T[t])return;TS[t]=Math.max(-6,Math.min(20,Math.round(((TS[t]||0)+n)*100)/100));clearTimeout(tsT);tsT=setTimeout(()=>sv("tscore",TS),600)}
+const tw=t=>learnOn?Math.max(.25,Math.min(4,1+(TS[t]||0)/4)):1;
+const wshuf=a=>a.map(p=>[Math.pow(Math.random(),1/tw(p.t)),p]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+const VIS=new Map(),DW=new Set();
+function dwell(e){const el=e.target,id=el.dataset&&el.dataset.id;if(!id||el.classList.contains("rv"))return;
+ if(e.isIntersecting){VIS.set(el,performance.now());return}
+ const t0=VIS.get(el);if(t0==null)return;VIS.delete(el);if(DW.has(id))return;const p=byId.get(id);if(!p)return;const dt=performance.now()-t0;
+ if(dt>5000){DW.add(id);bump(p.t,.5)}else if(dt<900){DW.add(id);bump(p.t,-.25)}}
+const RVD=[2,5,12,30,60];
+const ago=t=>{const d=Math.floor((Date.now()-(t||Date.now()))/864e5);return d<1?"today":d===1?"yesterday":d<60?d+" days ago":Math.round(d/30)+" months ago"};
+function rvPick(){if(!rvOn||favs.size<3||sinceRv<12)return null;const now=Date.now(),on=act();let best=null,bo=-1;
+ for(const f of favs.values()){if(!T[f.t]||!on.includes(f.t)||!f.x)continue;const r=REV[f.id]||{n:0,t:0},due=(r.t||f.at||0)+RVD[Math.min(r.n,RVD.length-1)]*864e5,o=now-due;
+  if(o>=0&&o>bo&&!feed.querySelector(`.post[data-id="${CSS.escape(f.id)}"]`)){best=f;bo=o}}
+ if(!best)return null;REV[best.id]={n:((REV[best.id]||{}).n||0)+1,t:now};const ks=Object.keys(REV);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete REV[k]);sv("rev",REV);sinceRv=0;return Object.assign({},best,{rv:1})}
+function lrNote(){const top=Object.entries(TS).filter(([k,v])=>T[k]&&v>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>T[k][0]);
+ $("lrnote").textContent="In For you, topics you save, share or stay on show up more, and ones you skip past show up less."+(learnOn&&top.length?" Showing more: "+top.join(", ")+".":"");$("lrReset").hidden=!Object.keys(TS).length}
+/* ---------- share a post as a picture ---------- */
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function svgSized(u){if(!/^data:image\/svg\+xml/.test(u))return u;const i=u.indexOf(",");return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(decodeURIComponent(u.slice(i+1)).replace("<svg ",'<svg width="1080" height="1080" '))}
+function wrapLines(g,text,max){const out=[];let line="";for(const w of String(text).split(/\s+/).filter(Boolean)){const t=line?line+" "+w:w;if(g.measureText(t).width>max&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+function fitLines(g,text,max,n){const l=wrapLines(g,text,max);if(l.length<=n)return l;const o=l.slice(0,n);let s=o[n-1];while(s.includes(" ")&&g.measureText(s+"…").width>max)s=s.replace(/\s*\S+$/,"");o[n-1]=s+"…";return o}
+async function drawPic(p,el){
+ const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+ try{await Promise.all(['800 60px Montserrat','600 40px Montserrat','400 60px Pacifico','700 32px "Atkinson Hyperlegible"','400 30px "Atkinson Hyperlegible"'].map(f=>document.fonts.load(f)))}catch(e){}
+ g.fillStyle="#141419";g.fillRect(0,0,W,H);
+ const m=el&&el.querySelector(".img .bg"),src=m?(m.tagName==="VIDEO"?m.poster:(m.currentSrc||m.src)):"";let img=null;
+ try{img=await loadImg(svgSized(src||photo(p)))}catch(e){try{img=await loadImg(svgSized(photo(p)))}catch(e2){}}
+ if(img){const iw=img.naturalWidth||W,ih=img.naturalHeight||W,k=Math.max(W/iw,W/ih),dw=iw*k,dh=ih*k;g.save();g.beginPath();g.rect(0,0,W,W);g.clip();g.drawImage(img,(W-dw)/2,(W-dh)/2,dw,dh);g.restore()}
+ const gr=g.createLinearGradient(0,0,0,W);gr.addColorStop(0,"rgba(0,0,0,.62)");gr.addColorStop(.5,"rgba(0,0,0,.4)");gr.addColorStop(.85,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,.05)");g.fillStyle=gr;g.fillRect(0,0,W,W);
+ const own=p.id[0]==="M",x=String(p.x||""),txt=p.k==="q"?"“"+x+"”":x,by=own?(p.s||""):author(p);
+ let fs=Math.round(fsz(x.length)*10.8),lines,lh;
+ g.textAlign="center";g.fillStyle="#fff";g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.shadowOffsetY=3;
+ for(;;){g.font=`800 ${fs}px Montserrat, "Atkinson Hyperlegible", sans-serif`;lines=wrapLines(g,txt,W-150);lh=Math.round(fs*1.2);if(lines.length*lh<=760||fs<=36)break;fs=Math.round(fs*.92)}
+ if(lines.length*lh>760)lines=fitLines(g,txt,W-150,Math.floor(760/lh));
+ let y=90+fs;for(const l of lines){g.fillText(l,W/2,y);y+=lh}
+ if(by){g.font='600 40px Montserrat, sans-serif';g.fillText(fitLines(g,by,W-150,1)[0],W/2,y+34)}
+ g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
+ const cr=el&&el.querySelector(".img .cr"),ct=cr?cr.textContent.replace(/^\W+/,"").trim():"";if(ct){g.font='400 24px "Atkinson Hyperlegible", sans-serif';g.textAlign="right";g.fillStyle="rgba(255,255,255,.85)";g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=8;g.fillText((/^\u{1F3AC}/u.test(cr.textContent.trim())?"Video: ":"Photo: ")+ct,W-30,W-26);g.shadowColor="transparent";g.shadowBlur=0}
+ g.textAlign="left";const L=72;let yb=W+66;
+ if(p.s){g.font='700 34px "Atkinson Hyperlegible", sans-serif';g.fillStyle="#fff";g.fillText(fitLines(g,(own?"Credit: ":"From ")+p.s,W-2*L,1)[0],L,yb);yb+=50}
+ const tr=p.y||LY.get(p.id)||"";if(tr){g.font='400 30px "Atkinson Hyperlegible", sans-serif';g.fillStyle="#c9c9d2";for(const l of fitLines(g,"Try this: "+tr,W-2*L,p.s?2:3)){g.fillText(l,L,yb);yb+=40}}
+ const ly=H-44;g.font='400 50px Pacifico, cursive';g.fillStyle="#fff";g.fillText("Spark",L,ly);const lw=g.measureText("Spark").width;
+ g.save();g.translate(L+lw+2,ly-34);g.scale(.85,.85);g.strokeStyle="#FFB224";g.lineWidth=5;g.lineCap="round";g.stroke(new Path2D("M8 26 L20 14 M14 36 L30 33 M4 18 L6 4"));g.restore();
+ g.font='700 26px "Atkinson Hyperlegible", sans-serif';g.fillStyle="#FFB224";g.textAlign="right";g.fillText("One spark can light the way.",W-L,ly-6);
+ return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.9))}
+let picURL="";
+async function sharePic(p,el){if(!p||!p.x)return;toast("Making your picture…");let blob;try{blob=await drawPic(p,el)}catch(e){toast("Couldn’t make the picture");return}
+ bump(p.t,2);const A=window.SparkAndroid;
+ if(A&&typeof A.shareImage==="function"){try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});if(A.shareImage(b64))return}catch(e){}toast("Couldn’t open sharing");return}
+ const file=new File([blob],"spark.jpg",{type:"image/jpeg"});
+ if(!A&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
+ if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(blob);$("picImg").src=picURL;$("picDl").href=picURL;$("picDl").hidden=!!A;
+ $("picNote").textContent=A?"To send pictures straight to texts and Instagram, install the newest Spark app.":"Press and hold the picture to save or share it, or tap Download.";$("picv").hidden=false}
 function append(items){const f=document.createElement("div");f.innerHTML=items.map(card).join("");[...f.children].forEach(el=>{feed.appendChild(el);seenIO.observe(el)});items.forEach(p=>queued.add(p.id))}
 let guard=0;
 function more(){
- let pool=unseen(),items=shuffle(pool.filter(p=>p.id[0]==="D")).slice(0,2);items=commFirst(items.concat(shuffle(pool.filter(p=>!items.includes(p))))).slice(0,5);
+ let pool=unseen(),items=wshuf(pool.filter(p=>p.id[0]==="D")).slice(0,2);items=commFirst(items.concat(wshuf(pool.filter(p=>!items.includes(p))))).slice(0,5);
  if(!items.length){
   if(aiReady()){genMore();return}
   if(window.SparkAndroid)netMore();
@@ -1018,7 +1088,7 @@ function more(){
   [...feed.querySelectorAll(".post[data-id]")].slice(-3).forEach(el=>queued.add(el.dataset.id));
   items=shuffle(unseen()).slice(0,5);
  }
- if(items.length){const e=feed.querySelector(".emptyT");if(e)e.remove();append(items)}
+ if(items.length){const e=feed.querySelector(".emptyT");if(e)e.remove();const r=rvPick();if(r)items.splice(Math.min(2,items.length),0,r);else sinceRv+=items.length;append(items)}
  else if(focusT&&T[focusT]&&!feed.querySelector(".post,.emptyT"))feed.insertAdjacentHTML("beforeend",`<div class="empty emptyT">No posts in “${esc(T[focusT][0])}” yet. Tap + to write the first one.</div>`);
  if(aiReady()&&unseen().length<10)genMore();else if(window.SparkAndroid&&unseen().length<10)netMore();
  if(items.length&&nearEnd()&&guard++<6)requestAnimationFrame(more);else guard=0;
@@ -1109,6 +1179,11 @@ const refreshHearts=()=>feed.querySelectorAll(".post[data-id]").forEach(el=>{con
 /* ---------- topics ---------- */
 let draft=[];
 const renderChips=()=>{$("chips").innerHTML=ordered().map(k=>`<button class="chip${draft.includes(k)?" on":""}" data-k="${k}" style="--c:hsl(${T[k][1]} 65% 50%)" aria-pressed="${draft.includes(k)}"><i></i>${esc(T[k][0])}${isPin(k)?`<span class="pi">${PIN_SVG}</span>`:""}</button>`).join("")};
+$("lrtog").onchange=e=>{learnOn=e.target.checked;sv("learnOn",learnOn);lrNote();libDirty=true;toast(learnOn?"Learning what you like":"Learning off")};
+$("rvtog").onchange=e=>{rvOn=e.target.checked;sv("rvOn",rvOn);toast(rvOn?"Saved posts will come back now and then":"Saved posts won’t come back")};
+$("lrReset").onclick=()=>{TS={};sv("tscore",TS);DW.clear();lrNote();toast("Starting over")};
+$("picClose").onclick=()=>{$("picv").hidden=true};
+$("nTopics").addEventListener("click",()=>{$("rvtog").checked=rvOn;$("lrtog").checked=learnOn;lrNote()});
 $("vidtog").onchange=e=>{vidOn=e.target.checked;sv("vidOn",vidOn);libDirty=true;toast(vidOn?(VID.length?"Video posts on":"Video posts on. Clips will appear once they’re added"):"Video posts off")};
 $("nTopics").onclick=()=>{draft=topics.slice();renderChips();renderCt();ctNote();renderSortChips();$("aitog").checked=aiOn;$("vidtog").checked=vidOn;$("sheet").hidden=false;navOn("nTopics")};
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;draft=draft.includes(k)?draft.filter(x=>x!==k):draft.concat(k);renderChips()});
@@ -1244,9 +1319,10 @@ async function onPost(e){
  const post=e.target.closest(".post[data-id]");if(!post){const u=e.target.closest("[data-a=unlock]");if(u){aiOn=true;sv("ai",true);cooldown=0;u.disabled=true;u.textContent="Turning on…";genMore()}return}
  const p=byId.get(post.dataset.id)||favs.get(post.dataset.id)||mine.get(post.dataset.id);if(!p)return;const b=e.target.closest("[data-a]");
  if(b){const a=b.dataset.a;
-  if(a==="fav"){const on=!favs.has(p.id);setFav(p,on);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"] .heart`).forEach(x=>x.classList.toggle("on",on));if(on)toast("Saved")}
-  else if(a==="say")say(p);
-  else if(a==="copy"){try{await navigator.clipboard.writeText(`${p.x}${p.s?"\n— "+p.s:""}`);toast("Copied. Paste it anywhere to share.")}catch(err){toast("Couldn’t copy on this device")}}
+  if(a==="fav"){const on=!favs.has(p.id);setFav(p,on);if(on)bump(p.t,3);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"] .heart`).forEach(x=>x.classList.toggle("on",on));if(on)toast("Saved")}
+  else if(a==="say"){if(sayId!==p.id)bump(p.t,1);say(p)}
+  else if(a==="pic")sharePic(p,b.closest(".post"));
+  else if(a==="copy"){try{await navigator.clipboard.writeText(`${p.x}${p.s?"\n— "+p.s:""}`);bump(p.t,2);toast("Copied. Paste it anywhere to share.")}catch(err){toast("Couldn’t copy on this device")}}
   else if(a==="del"){if(delArm!==p.id){delArm=p.id;b.textContent="Tap again to delete";return}mine.delete(p.id);persistMine();if(mineCol)write(()=>mineCol.doc(p.id).delete());if(favs.has(p.id))setFav(p,false);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"]`).forEach(x=>x.remove());if(!$("saved").hidden)renderSaved();toast("Deleted")}
   return}
  const im=e.target.closest(".img");if(!im)return;const now=Date.now();
@@ -1373,7 +1449,7 @@ function cardC(p){byId.set(p.id,p);const on=favs.has(p.id),x=String(p.x||""),nm=
  return `<article class="post" data-id="${esc(p.id)}" style="--acc:${acc(p.t)}">
 <div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span><b>${esc(nm.slice(0,1).toUpperCase())}</b></span></span><span class="who"><b>${esc(nm)}</b><small>Shared · ${esc(tn)}</small></span></div>
 <div class="img">${media}</div>${p.mt==="audio"&&u?`<audio class="ca" src="${esc(u)}" controls preload="none"></audio>`:""}
-<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
+<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${x?`<button class="ib" data-a="pic" aria-label="Share as picture">${ISH}</button>`:""}${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
 <div class="cap"><p><b>${esc(nm)}</b>${onPic?"":` <span class="t">${esc(x)}</span>`}${p.s?` <span class="src">From ${esc(p.s)}</span>`:""}</p></div></article>`}
 
 /* ---------- account sheet ---------- */
