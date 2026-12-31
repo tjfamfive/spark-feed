@@ -66,6 +66,10 @@ def posts(new_path, day):
             pass
     tag = day[2:4] + day[5:7] + day[8:10]
     out, counts, skipped = [], {}, []
+    if os.path.exists("d/" + day + ".json"):   # a second run on the same day adds to that day's posts
+        for p in json.load(open("d/" + day + ".json", encoding="utf-8"))["posts"]:
+            out.append(p); seen.add(norm(p["x"])); counts[p["t"]] = counts.get(p["t"], 0) + 1
+    before = len(out)
     for o in raw:
         t = str(o.get("t", "")).strip()
         x = " ".join(str(o.get("x", "")).split())
@@ -82,8 +86,10 @@ def posts(new_path, day):
             skipped.append({"why": why, "x": x[:50]}); continue
         seen.add(norm(x))
         counts[t] = counts.get(t, 0) + 1
-        out.append({"id": "D" + tag + t + str(counts[t]), "t": t, "k": k, "x": x, "s": src, "y": y, "m": m})
-    if not out:
+        pid = "D" + tag + t + str(counts[t])
+        while any(p["id"] == pid for p in out): counts[t] += 1; pid = "D" + tag + t + str(counts[t])
+        out.append({"id": pid, "t": t, "k": k, "x": x, "s": src, "y": y, "m": m})
+    if len(out) == before:
         print(json.dumps({"added": 0, "skipped": skipped})); return
     dump("d/" + day + ".json", {"day": day, "posts": out})
     with open("d/" + day + ".js", "w", encoding="utf-8") as f:
@@ -99,7 +105,7 @@ def posts(new_path, day):
     with open("d/days.js", "w") as f:
         f.write("window.SPARK_DAYS=" + json.dumps(keep) + ";")
     missing = [t for t in TOPICS if t not in counts]
-    print(json.dumps({"added": len(out), "per_topic": counts, "topics_missing": missing, "skipped": skipped,
+    print(json.dumps({"added": len(out) - before, "day_total": len(out), "per_topic": counts, "topics_missing": missing, "skipped": skipped,
                       "files": ["d/" + day + ".json", "d/" + day + ".js", "d/days.json", "d/days.js"], "removed": removed}))
 
 
