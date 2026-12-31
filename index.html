@@ -140,6 +140,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .img video.bg,.cell video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .vtag{position:absolute;top:3cqw;right:3cqw;z-index:3;display:flex;align-items:center;gap:1cqw;padding:1cqw 2.2cqw;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:2.8cqw;font-weight:700;pointer-events:none}
 .rvt{left:3cqw;right:auto;background:#FFB224;color:#1a1a20}
+#mode button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #picImg{width:100%;border-radius:14px;display:block;background:#222}
 #picDl{display:block;width:100%;margin-top:12px}
 #picDl[hidden]{display:none}
@@ -236,7 +237,7 @@ textarea.in{min-height:110px;resize:vertical}
 </header>
 <nav class="stories" id="stories" aria-label="Topics"></nav>
 <div class="tbar" id="tbar" hidden></div>
-<div class="seg" id="mode" role="group" aria-label="What to show"><button data-m="i" aria-pressed="false">Ideas</button><button data-m="q" aria-pressed="false">Book quotes</button><button data-m="b" aria-pressed="true">Both</button></div>
+<div class="seg" id="mode" role="group" aria-label="What to show. Tap one, or press and hold to add more"><button data-m="i" aria-pressed="true">Ideas</button><button data-m="q" aria-pressed="true">Book quotes</button><button data-m="l" aria-pressed="true">Lessons</button></div>
 <section id="photoCta" class="cta" hidden><div><b>Add your own photos</b><span>Mix pictures from your phone in with the built-in ones. They show up behind the words.</span></div><label class="btn pri"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Add photos<input type="file" class="pick" accept="image/*" multiple></label><button class="x" id="ctaX" aria-label="Hide">×</button></section>
 <main id="feed" aria-label="Feed"></main>
 <div id="sent"></div>
@@ -656,6 +657,100 @@ const L=[
 ["world", "i", "In the 1840s, Ignaz Semmelweis cut deaths in his maternity ward dramatically just by making doctors wash their hands. Other doctors mocked him for it.", "The Doctors’ Plague — Sherwin Nuland", "Teach a kid why handwashing works."],
 ["world", "i", "The humble shipping container cut the cost of moving goods so much that it reshaped the world economy and made cheap imports possible.", "The Box — Marc Levinson", "Check where three things in your home were made."],
 ["world", "q", "The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein, interview in LIFE (1955)", "Ask “why?” about one everyday thing today."]
+,
+["parenting", "l", "Give two choices, not orders. “Red cup or blue cup?” lets a child feel in control while you still set the limits, so there are fewer fights.", "", "Turn one order into a choice between two options you’re fine with."],
+["parenting", "l", "Praise effort, not talent. Say “You kept trying on that hard puzzle,” not “You’re so smart.” Kids praised for effort take on harder challenges.", "Mindset — Carol Dweck", "Catch your child working hard once today and name the effort."],
+["parenting", "l", "Use a when-then rule: “When your shoes are on, then we can go to the park.” It states the order calmly instead of threatening.", "", "Swap one “if you don’t…” for a “when… then” today."],
+["money", "l", "Pay yourself first: set an automatic transfer to savings for the day after payday. You get used to living on the rest, and you never have to decide to save.", "The Richest Man in Babylon — George S. Clason", "Set up one automatic transfer, even $20."],
+["money", "l", "Build a starter emergency fund before investing. One month of basic bills in savings keeps a surprise expense off a credit card charging 20% or more.", "", "Add up one month of must-pay bills."],
+["money", "l", "Use the 24-hour rule for wants. Put the item in your cart, wait a day, then decide. Most impulse urges fade overnight.", "", "Leave one non-essential purchase in the cart until tomorrow."],
+["business", "l", "Test demand before you build. Describe the product on a simple page or in a message and ask people to pre-order or sign up. If nobody bites, you just saved months.", "The Lean Startup — Eric Ries", "Write a one-paragraph pitch and ask three people if they’d pay."],
+["business", "l", "Know your gross margin: price minus the direct cost to make it, divided by price. A $50 item that costs $30 to make has a 40% margin.", "", "Work out the margin on one thing you sell or want to sell."],
+["business", "l", "Ask what job customers hire your product to do. People don’t want a drill; they want the hole. The job tells you what to improve.", "Competing Against Luck — Clayton Christensen", "Ask one customer what they were trying to get done."],
+["advising", "l", "Use the Rule of 72: divide 72 by the yearly return to estimate how long money takes to double. At 7%, that’s about 10 years.", "", "Divide 72 by the return you expect on your savings."],
+["advising", "l", "Match your mix to your timeline. Money you need within 3 to 5 years usually belongs in safer places like savings or bonds, because stocks can drop a lot in a short time.", "", "Sort your goals into under 5 years and over 5 years."],
+["advising", "l", "Check what you pay in fees. A 1% yearly fee on $100,000 is $1,000 a year, and over decades it can eat a big slice of your growth.", "", "Look up the expense ratio of one fund you own."],
+["workout", "l", "Use progressive overload: add a little each week, like one more rep or a bit more weight. Muscles grow when the work gets gradually harder.", "", "Write down today’s reps so you can beat them next week."],
+["workout", "l", "Squat with good form: feet about shoulder-width, push your hips back, keep your chest up, and let your knees track over your toes. Go only as low as you can with a flat back.", "", "Do 10 slow bodyweight squats in front of a mirror."],
+["workout", "l", "Warm up before lifting: 5 minutes of light cardio, then a couple of lighter sets of your first exercise. It readies your joints and lowers injury risk.", "", "Add two light warm-up sets before your first exercise."],
+["running", "l", "Run most of your miles easy, at a pace where you can talk in full sentences. A common guide is about 80% easy and 20% hard.", "80/20 Running — Matt Fitzgerald", "Run today slow enough to talk the whole way."],
+["running", "l", "Build distance slowly. Jumping your weekly miles fast is a common path to injury; many runners add no more than about 10% a week.", "", "Write this week’s total and cap next week at 10% more."],
+["running", "l", "Run tall with quick, light steps. Landing with your foot under your body, not far out in front, cuts the braking force on each stride.", "", "Count your steps for 30 seconds, then try a few more."],
+["sports", "l", "Practice the hard part slowly. Break a skill into its toughest piece, do it slowly and correctly, then speed up. Coyle calls this deep practice.", "The Talent Code — Daniel Coyle", "Practice the hardest step of one skill at half speed."],
+["sports", "l", "Use a pre-shot routine: the same few steps before every free throw, serve or swing. It calms nerves and makes pressure moments feel normal.", "", "Make up a 3-step routine and use it on every rep today."],
+["sports", "l", "Watch video of yourself. It shows what you can’t feel, like a dropped elbow or a late step. Fix one thing at a time.", "", "Record 30 seconds of practice and find one fix."],
+["focus", "l", "Try the Pomodoro Technique: work 25 minutes on one task, take a 5-minute break, and repeat. After four rounds, take a longer break.", "The Pomodoro Technique — Francesco Cirillo", "Set a 25-minute timer for one task right now."],
+["focus", "l", "Keep a distraction list. When a random thought pops up mid-task, jot it down and keep going. Your mind lets go once it’s written.", "", "Keep a notepad beside you during your next work block."],
+["focus", "l", "Put your phone in another room while you work. Even a silent phone in sight can pull at your attention.", "", "Move your phone out of sight for your next task."],
+["discipline", "l", "Plan “When X happens, I will do Y.” For example: “When I pour my coffee, I’ll write my top task.” Specific plans are far more likely to happen.", "", "Write one “When ___, I will ___” plan for tomorrow."],
+["discipline", "l", "Lower the starting line. Commit to two minutes: one push-up, one page, one email. Starting is the hard part; keeping going is easier.", "Atomic Habits — James Clear", "Do two minutes of something you’ve been avoiding."],
+["discipline", "l", "Remove temptations instead of fighting them. If the snacks aren’t in the house, you don’t need willpower at 10 p.m.", "", "Move one temptation out of sight today."],
+["obstacles", "l", "Run a pre-mortem: imagine your plan has already failed, then list why. It shows you problems while there’s still time to fix them.", "Thinking, Fast and Slow — Daniel Kahneman", "List three ways your current plan could fail."],
+["obstacles", "l", "Shrink a big problem to the next physical action. Not “fix my finances” but “open the bank app and list this month’s bills.”", "Getting Things Done — David Allen", "Write the very next physical step for one stuck problem."],
+["obstacles", "l", "Use WOOP: name your Wish, the best Outcome, the inner Obstacle in your way, and a Plan: “If the obstacle shows up, then I will…”", "Rethinking Positive Thinking — Gabriele Oettingen", "Do a 2-minute WOOP for one goal."],
+["psychology", "l", "Spot confirmation bias: we notice evidence that agrees with us and skip what doesn’t. Before deciding, look for one strong reason you might be wrong.", "", "Find one fact that argues against a belief you hold."],
+["psychology", "l", "Name the feeling. Putting an emotion into words, like “I’m frustrated,” can turn down the brain’s alarm and help you calm down.", "", "Next time you’re upset, say the feeling out loud."],
+["psychology", "l", "Beware the planning fallacy: we underestimate how long tasks take, even after running late before. Base your estimate on how long similar tasks really took.", "Thinking, Fast and Slow — Daniel Kahneman", "Double your time estimate for today’s biggest task."],
+["social", "l", "Remember names: repeat the name right away (“Nice to meet you, Sam”), use it once more in the chat, and link it to something about them.", "", "Use the next new person’s name twice in the conversation."],
+["social", "l", "Ask follow-up questions. People who ask them come across as more likable, and it shows you were really listening.", "", "Ask one follow-up question in your next conversation."],
+["social", "l", "Stuck for small talk? Use FORD: Family, Occupation, Recreation, Dreams. Each opens an easy, friendly question.", "", "Ask someone about a hobby or a dream today."],
+["trading", "l", "Size by risk, not by feel. Decide the most you’ll lose on a trade, like 1% of your account, then size the position so hitting your stop costs only that.", "", "Write your max loss per trade as a dollar amount."],
+["trading", "l", "A stop-loss is an order that exits your trade at a price you pick in advance, so one bad trade can’t become a disaster. Decide it before you enter, not during.", "", "Set your stop before your next entry."],
+["trading", "l", "Keep a trade journal: entry, exit, the reason, and how you felt. Patterns in your mistakes show up fast once they’re written down.", "", "Log your last three trades with the reason for each."],
+["faith", "l", "Try lectio divina: read a short Bible passage slowly, notice a word that stands out, think on it, then pray about it.", "", "Read Psalm 23 slowly and carry one phrase through the day."],
+["faith", "l", "Pray with ACTS: Adoration, Confession, Thanksgiving, Supplication. It gives your prayer a simple shape when words won’t come.", "", "Pray through ACTS for two minutes."],
+["faith", "l", "Memorize a verse with first letters: write the first letter of each word, then recite from the letters until you no longer need them.", "", "Write the first letters of one verse on a card."],
+["stoic", "l", "Sort things into what you control and what you don’t. Your effort and choices are yours; outcomes and other people aren’t. Spend your energy only on the first.", "Enchiridion — Epictetus", "Split one worry into “mine” and “not mine.”"],
+["stoic", "l", "Practice negative visualization: briefly imagine losing something you value. It builds gratitude now and softens the shock if loss ever comes.", "A Guide to the Good Life — William B. Irvine", "Spend one minute imagining life without something you love."],
+["stoic", "l", "Review your day like Seneca did: What did I do well? Where did I fall short? What will I do better tomorrow?", "On Anger — Seneca", "Answer the three questions before bed."],
+["habits", "l", "Stack habits: tie a new habit to one you already do. “After I brush my teeth, I’ll do one push-up.”", "Atomic Habits — James Clear", "Write one “After I ___, I will ___” stack."],
+["habits", "l", "Make it tiny and celebrate. Shrink a new habit to under 30 seconds, then celebrate right after doing it so it feels good and sticks.", "Tiny Habits — BJ Fogg", "Pick a 30-second version of a habit you want."],
+["habits", "l", "Never miss twice. Missing once is normal; missing twice starts a new pattern. Get back on the next day, even with a tiny version.", "", "If you missed a habit yesterday, do a tiny version today."],
+["leadership", "l", "Give feedback with SBI: Situation, Behavior, Impact. “In today’s meeting, you cut Maria off, and she stopped sharing.” It’s specific and doesn’t attack the person.", "", "Plan one piece of feedback using SBI."],
+["leadership", "l", "End every meeting with who does what by when. Unclear next steps are why so many meetings feel useless.", "", "Close your next meeting by naming each task, owner and date."],
+["leadership", "l", "Ask before you tell. A question like “What’s the real challenge here for you?” helps people solve problems themselves and grow.", "The Coaching Habit — Michael Bungay Stanier", "Ask one coaching question instead of giving advice today."],
+["learning", "l", "Use active recall: close the book and write or say what you just learned. Pulling it from memory makes it stick far better than rereading.", "Make It Stick — Peter Brown, Henry Roediger & Mark McDaniel", "After reading today, write 3 points from memory."],
+["learning", "l", "Space it out. Reviewing over several days beats cramming the same amount of time into one sitting.", "A Mind for Numbers — Barbara Oakley", "Review today’s notes again tomorrow and in 3 days."],
+["learning", "l", "Try the Feynman Technique: explain the idea in simple words, as if to a kid. Wherever you get stuck is what you don’t understand yet.", "", "Explain one thing you learned to someone in a minute."],
+["communication", "l", "Ask a calibrated question: “How am I supposed to do that?” It gets the other side working on your problem without you having to say no.", "Never Split the Difference — Chris Voss", "Prepare one “how” or “what” question for your next ask."],
+["communication", "l", "Know your BATNA, your best alternative if there’s no deal. The better your walk-away option, the stronger your position.", "Getting to Yes — Roger Fisher & William Ury", "Write your walk-away option before your next negotiation."],
+["communication", "l", "Use “I” statements in conflict. “I felt left out when the plans changed” lands softer than “You always ignore me,” and keeps the talk going.", "", "Rewrite one complaint as an “I felt… when…” sentence."],
+["mindset", "l", "Call nerves excitement. Saying “I’m excited” before a big moment tends to help performance more than trying to calm down.", "", "Before your next big moment, say “I’m excited.”"],
+["mindset", "l", "Plan for slips: “If I miss a workout, then I’ll do 10 minutes the next morning.” A plan for bad days keeps one slip from ending your streak.", "", "Write one if-then plan for your most likely slip."],
+["mindset", "l", "Track small wins. Making progress on meaningful work, even a little, is one of the biggest boosts to motivation.", "The Progress Principle — Teresa Amabile & Steven Kramer", "Write down one thing you moved forward today."],
+["health", "l", "Wake up at the same time every day, weekends too. A steady wake time sets your body clock, so falling asleep at night gets easier.", "Why We Sleep — Matthew Walker", "Pick one wake-up time and use it all week."],
+["health", "l", "Get bright light early. Ten to twenty minutes outside soon after waking helps set your body clock for better sleep that night.", "", "Take your morning coffee outside tomorrow."],
+["health", "l", "Stop caffeine by early afternoon. Its effects last many hours, enough to make your sleep lighter even if you fall asleep fine.", "", "Make 2 p.m. your caffeine cutoff today."],
+["love", "l", "Turn toward bids. Small moments like “Look at that bird” are bids for connection. Responding, even briefly, builds trust over time.", "The Relationship Cure — John Gottman", "Respond to every small bid from your partner today."],
+["love", "l", "Start hard talks softly: lead with how you feel and what you need, not blame. “I’m stressed about money and want us to plan” beats “You always overspend.”", "The Seven Principles for Making Marriage Work — John Gottman", "Rewrite one complaint as “I feel… I need…”"],
+["love", "l", "Learn each other’s love language: words, quality time, gifts, acts of service or touch. Show love the way your partner best receives it.", "The 5 Love Languages — Gary Chapman", "Ask your partner which of the five means most to them."],
+["productivity", "l", "Use the Eisenhower Matrix: sort tasks by urgent and important. Do urgent-and-important now, schedule important-not-urgent, and delegate or drop the rest.", "", "Sort today’s to-do list into the four boxes."],
+["productivity", "l", "Time-block your day: give each important task a slot on your calendar. A task with a time is far more likely to get done than one on a list.", "Deep Work — Cal Newport", "Block 60 minutes tomorrow for your top task."],
+["productivity", "l", "Use the two-minute rule: if something takes less than two minutes, do it now instead of writing it down.", "Getting Things Done — David Allen", "Clear every two-minute task in your inbox now."],
+["nutrition", "l", "Use the plate method: fill half the plate with vegetables, a quarter with protein, and a quarter with whole grains or starch. No counting needed.", "", "Build tonight’s dinner with the half-quarter-quarter plate."],
+["nutrition", "l", "Read a food label from the top: check the serving size first, because every number below it depends on it.", "", "Check the serving size on a snack you eat often."],
+["nutrition", "l", "Add protein to breakfast. Eggs, Greek yogurt or beans keep you full longer than a carb-only meal.", "", "Add one protein to tomorrow’s breakfast."],
+["sales", "l", "Ask about the problem before you pitch. Questions like “What is that costing you?” help buyers feel the problem, so your solution matters to them.", "SPIN Selling — Neil Rackham", "Write two questions about a customer’s problem before your next pitch."],
+["sales", "l", "Sell the result, not the features. “You’ll close the books in an hour, not a day” beats a list of software features.", "", "Rewrite one feature as the result it gives."],
+["sales", "l", "Meet objections with a question, not an argument: “What makes you say that?” Find the real concern before you answer it.", "", "Answer your next objection with a question first."],
+["risk", "l", "Use expected value: chance of winning × payoff, minus chance of losing × loss. A 40% shot at $300 against a 60% chance of losing $100 is worth +$60 on average.", "", "Run expected value on one decision this week."],
+["risk", "l", "Before a big bet, list what has to go right. If three things each 70% likely must all happen, the odds of all three are only about 34%.", "", "List what must go right for one plan and multiply the odds."],
+["risk", "l", "Set your quit rule before you start: a budget, a time limit or a price. Deciding in advance protects you from sunk-cost thinking later.", "", "Set a limit before your next big commitment."],
+["career", "l", "Answer interview questions with STAR: Situation, Task, Action, Result. It turns a vague story into clear proof you can do the job.", "", "Write one STAR story from your work."],
+["career", "l", "Put numbers on your résumé. “Cut processing time by 30%” beats “Improved processes,” because it makes your impact easy to see.", "", "Add one number to a line on your résumé."],
+["career", "l", "Negotiate pay with data. Look up the pay range for your role and city first, then ask near the top of the range.", "", "Look up the pay range for your role and city."],
+["realestate", "l", "Use the 1% rule as a quick screen: monthly rent at least 1% of the price, like $1,500 for a $150,000 house. It’s a first filter, not a full analysis.", "", "Run the 1% check on one listing."],
+["realestate", "l", "Count every cost in cash flow: mortgage, taxes, insurance, repairs, vacancy and management. Beginners most often forget repairs and empty months.", "", "List every monthly cost for one rental you’re eyeing."],
+["realestate", "l", "Cap rate = yearly net operating income ÷ price. A $200,000 property earning $12,000 a year after expenses, before the mortgage, has a 6% cap rate.", "", "Work out the cap rate on one property."],
+["history", "l", "Ask what people knew at the time. Judging past choices with today’s knowledge hides how hard the decision really was.", "", "Pick a famous decision and list what was known back then."],
+["history", "l", "Read a primary source. Letters, speeches and records from the time often tell a different story than later summaries.", "", "Read one primary source on a topic you like."],
+["history", "l", "Check the base rate: before predicting, ask how often things like this usually go. Most big projects run over budget and late; yours probably will too.", "How Big Things Get Done — Bent Flyvbjerg & Dan Gardner", "Look up how long projects like yours usually take."],
+["gratitude", "l", "Each night, write three good things that happened and why they happened. In studies, this simple habit raised happiness for months.", "Flourish — Martin Seligman", "Write three good things before bed tonight."],
+["gratitude", "l", "Send a specific thank-you. Tell someone exactly what they did and how it helped you. Specific thanks lands far deeper than a quick “thanks.”", "", "Text one person a specific thank-you today."],
+["gratitude", "l", "Savor on purpose: when something good happens, pause for 20 seconds and really take it in. It helps good moments stick.", "Hardwiring Happiness — Rick Hanson", "Stop and savor one good moment today."],
+["world", "l", "Inflation shrinks what money buys. At 3% a year, prices roughly double in about 24 years, so cash sitting idle slowly loses value.", "", "Compare a price today with what it cost 10 years ago."],
+["world", "l", "Supply and demand: when something is scarce and many people want it, prices rise; when there’s plenty, they fall. It explains concert tickets and gas prices alike.", "", "Spot one price change this week and guess the cause."],
+["world", "l", "When the central bank raises interest rates, borrowing costs more, which tends to slow spending and cool rising prices.", "", "Look up today’s average mortgage rate."]
 ];
 const MO=("heart glass stairs family shield phone tree plant road "+
 "piggy hourglass coin magnifier heart clock anchor chartup sun stairs "+
@@ -921,7 +1016,7 @@ function libPick(p){if(p.id[0]==="S"||p.id[0]==="U")return null;if(PICK.has(p.id
  RECENT.push(o.k);if(RECENT.length>14)RECENT.shift();if(PICK.size>4000)PICK.clear();PICK.set(p.id,o);return o}
 const credit=d=>d.src==="pixabay"?`<a class="cr" href="${esc(d.u||"https://pixabay.com/")}" target="_blank" rel="noopener">${esc(d.n?"📷 "+d.n+" · Pixabay":"📷 Pixabay")}</a>`:d.src==="pexels"?`<a class="cr" href="${esc(d.u||"https://www.pexels.com/")}" target="_blank" rel="noopener">${esc(d.n?"📷 "+d.n+" · Pexels":"📷 Pexels")}</a>`:`<a class="cr" href="https://unsplash.com/photos/${d.i}?utm_source=spark&amp;utm_medium=referral" target="_blank" rel="noopener">${esc(d.n?"📷 "+d.n+" · Unsplash":"📷 Unsplash")}</a>`;
 const fsz=n=>n<=50?8.2:n<=90?6.9:n<=130?5.9:n<=180?5.2:n<=240?4.7:n<=320?4.2:3.8;
-const author=p=>{const a=String(p.s||"").split("—");return (a[1]||a[0]).trim()};
+const author=p=>{if(p.k==="l")return "Quick lesson";const a=String(p.s||"").split("—");return (a[1]||a[0]).trim()};
 function art(p){const im=p.img||(mine.get(p.id)||{}).img,user=okImg(im),own=p.id[0]==="M";
  if(user&&!p.ov)return `<img class="bg" src="${im}" alt="">`;
  const vv=user?null:vidPick(p);
@@ -944,8 +1039,9 @@ const favs=new Map(ld("favs",[]).filter(p=>p&&p.id&&T[p.t]).map(p=>[p.id,p]));
 const mine=new Map(ld("mine",[]).filter(p=>p&&p.id&&T[p.t]).map(p=>[p.id,p]));
 let aiOn=ld("ai",true);if(!ld("aiAuto",false)){aiOn=true;sv("ai",true);sv("aiAuto",true)}   // endless fresh posts are on, so the feed never runs out while online
 let sample=null,canSee=false,busy=false,cooldown=0,unlockShown=false;
- let mode=ld("mode","b");if(!["i","q","b"].includes(mode))mode="b";
- const kindOk=p=>mode==="b"||p.k==="m"||(mode==="q"?p.k==="q":p.k!=="q");
+ let kinds=ld("kinds",null);if(!Array.isArray(kinds)){const m=ld("mode","b");kinds=m==="q"?["q"]:m==="i"?["i"]:["i","q","l"]}kinds=["i","q","l"].filter(k=>kinds.includes(k));if(!kinds.length)kinds=["i","q","l"];
+ const kindOf=p=>p.k==="q"?"q":p.k==="l"?"l":"i";
+ const kindOk=p=>p.k==="m"||kinds.includes(kindOf(p));
 const queued=new Set(),byId=new Map();
 let phot=ld("photos",[]).filter(x=>x&&okImg(x.img));let photoCol=null;
 const DEF=[],PICK=new Map(),RECENT=[];let defOn=ld("defOn",true);const defOff=new Set(ld("defOff",[]));
@@ -954,8 +1050,8 @@ mergeDef([{"i":"4MFfrzQ1d7s","t":["mindset","discipline","obstacles","running","
 fetch("p/photos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>mergeDef(j&&j.photos)).catch(()=>{try{const sc=document.createElement("script");sc.src="p/photos.js";sc.onload=()=>mergeDef((window.SPARK_PHOTOS||{}).photos);document.head.appendChild(sc)}catch(e){}});
 /* ---------- daily fresh posts: written each morning by a scheduled task into d/posts.json ---------- */
 function mergeDaily(list){if(!Array.isArray(list))return 0;const have=new Set(all().map(p=>p.id));let n=0;
- for(const o of list){if(!o||typeof o.id!=="string"||!/^D[a-z0-9]{4,30}$/.test(o.id)||have.has(o.id)||!T[o.t])continue;const x=String(o.x||"").trim(),s=String(o.s||"").trim();if(x.length<12||x.length>420||!s||s.length>140)continue;
-  DAILY.push({id:o.id,t:o.t,k:o.k==="q"?"q":"i",x,s,y:String(o.y||"").trim().slice(0,140),m:MKS.has(o.m)?o.m:""});have.add(o.id);n++}
+ for(const o of list){if(!o||typeof o.id!=="string"||!/^D[a-z0-9]{4,30}$/.test(o.id)||have.has(o.id)||!T[o.t])continue;const x=String(o.x||"").trim(),s=String(o.s||"").trim(),k=o.k==="q"?"q":o.k==="l"?"l":"i";if(x.length<12||x.length>420||(!s&&k!=="l")||s.length>140)continue;
+  DAILY.push({id:o.id,t:o.t,k,x,s,y:String(o.y||"").trim().slice(0,140),m:MKS.has(o.m)?o.m:""});have.add(o.id);n++}
  if(n&&nearEnd())more();return n}
 const DAYRX=/^\d{4}-\d{2}-\d{2}$/;window.sparkDaily=l=>mergeDaily(l);
 function dailyScripts(days){for(const d of days.filter(d=>DAYRX.test(d)).slice(0,60)){const sc=document.createElement("script");sc.src="d/"+d+".js";document.head.appendChild(sc)}}
@@ -1110,11 +1206,12 @@ async function genMore(){
   const keys=shuffle(act().slice()).slice(0,8);
   const prompt=`You write posts for a swipeable learning feed for an adult reader with ADHD who wants to learn, improve their life, think and stay motivated.
 Write 10 posts spread across these topic keys: ${keys.map(k=>k+" ("+T[k][0]+")").join(", ")}.
-${mode==="q"?"Every post must be a word-for-word quote (kind \"quote\") from a work published before 1929 in a public-domain translation, or a World English Bible verse. No paraphrased ideas.\n":mode==="i"?"Every post must be a paraphrased idea (kind \"idea\"). No quotes.\n":""}Rules:
+${kinds.length===1?(kinds[0]==="q"?"Every post must be a word-for-word quote (kind \"quote\") from a work published before 1929 in a public-domain translation, or a World English Bible verse. No paraphrased ideas.\n":kinds[0]==="i"?"Every post must be a paraphrased idea (kind \"idea\"). No quotes.\n":"Every post must be a mini how-to lesson (kind \"lesson\").\n"):"Use only these kinds: "+kinds.map(k=>({i:"idea",q:"quote",l:"lesson"})[k]).join(", ")+".\n"}Rules:
 - Each post teaches ONE idea from a real, well-known nonfiction book (for "faith": a Bible verse or a classic Christian writer). Only cite books you are certain exist, and ideas genuinely in them.
 - "text": 1 to 3 short sentences, at most 45 words, plain and punchy.
 - For anything published after 1928, PARAPHRASE fully in your own words; never quote it word for word. Set "kind":"idea".
 - Word-for-word quotes only from works published before 1929 in a public-domain translation; Bible verses only from the World English Bible, exactly as written, with the reference and "(World English Bible)" in "source". Set "kind":"quote" for these.
+- A "lesson" (kind "lesson") teaches ONE practical skill or concept in 2 to 3 sentences: what it is and how to do it. Only well-established, accurate know-how. Its "source" is the real book it comes from, or "" if it is general know-how.
 - "source": "Title — Author".
 - "try": one concrete action under 15 words that applies the idea today. Never leave it empty.
 - "picture": the ONE word from this list that best illustrates the text: ${MK.join(", ")}.
@@ -1124,8 +1221,8 @@ Return ONLY a JSON array of objects with keys topic, kind, text, source, try, pi
   if(typeof sample.json==="function")v=await sample.json(prompt,{modelTier:"default"});
   else{const res=await sample(prompt,{modelTier:"default"});const mm=String(res.text||"").match(/\[[\s\S]*\]/);v=mm?JSON.parse(mm[0]):[]}
   const arr=Array.isArray(v)?v:(v&&(v.posts||v.items))||[];const have=new Set(all().map(p=>p.id));
-  for(const o of arr){if(!o||!T[o.topic])continue;const x=String(o.text||"").trim(),s=String(o.source||"").trim();if(x.length<12||x.length>420||!s||s.length>140)continue;
-   if(!kindOk({k:o.kind==="quote"?"q":"i"}))continue;const id="G"+hash(x).toString(36);if(have.has(id))continue;have.add(id);gen.push({id,t:o.topic,k:o.kind==="quote"?"q":"i",x,s,y:String(o.try||"").trim().slice(0,140),m:MKS.has(o.picture)?o.picture:""});added++}
+  for(const o of arr){if(!o||!T[o.topic])continue;const x=String(o.text||"").trim(),s=String(o.source||"").trim(),kk=o.kind==="quote"?"q":o.kind==="lesson"?"l":"i";if(x.length<12||x.length>420||(!s&&kk!=="l")||s.length>140)continue;
+   if(!kindOk({k:kk}))continue;const id="G"+hash(x).toString(36);if(have.has(id))continue;have.add(id);gen.push({id,t:o.topic,k:kk,x,s,y:String(o.try||"").trim().slice(0,140),m:MKS.has(o.picture)?o.picture:""});added++}
   if(gen.length>900)gen=gen.slice(-900);sv("gen",gen);
   if(!added)cooldown=Date.now()+30000;
  }catch(e){const c=e&&e.code;if(c==="not_granted"){aiOn=false;sv("ai",false);$("aitog").checked=false;toast("Endless posts need your OK. Turn it on in Topics.")}else{cooldown=Date.now()+(c==="rate_limited"?90000:30000);toast("Couldn’t make new posts right now. Showing repeats.")}}
@@ -1223,8 +1320,18 @@ $("ctList").addEventListener("click",e=>{const b=e.target.closest("[data-ck]");i
  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to remove";return}
  c.off=1;T[k][3]=1;sv("custom",CUST);PINS=PINS.filter(x=>x!==k);sv("pins",PINS);draft=draft.filter(x=>x!==k);if(focusT===k)focusT=null;renderChips();renderCt();fillFTopic();toast("Removed. Posts you saved from it stay in Saved.")});
 $("aitog").onchange=e=>{aiOn=e.target.checked;sv("ai",aiOn);if(aiOn){cooldown=0;genMore()}};
- const renderMode=()=>document.querySelectorAll("#mode [data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)));renderMode();
- $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||b.dataset.m===mode)return;mode=b.dataset.m;sv("mode",mode);renderMode();rebuild();window.scrollTo({top:0});toast(mode==="q"?"Showing book quotes":mode==="i"?"Showing ideas":"Showing ideas and quotes")});
+ const renderMode=()=>document.querySelectorAll("#mode [data-m]").forEach(b=>b.setAttribute("aria-pressed",String(kinds.includes(b.dataset.m))));renderMode();
+ const KN={i:"ideas",q:"book quotes",l:"lessons"},kMsg=()=>kinds.length===3?"Showing ideas, quotes and lessons":"Showing "+kinds.map(k=>KN[k]).join(" and ");
+ const setKinds=n=>{kinds=["i","q","l"].filter(k=>n.includes(k));sv("kinds",kinds);renderMode();rebuild();window.scrollTo({top:0});toast(kMsg())};
+ let kTimer=0,kHeldAt=0;
+ const kHold=k=>{kHeldAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  if(kinds.includes(k)){if(kinds.length===1){toast("Keep at least one on");return}setKinds(kinds.filter(x=>x!==k))}else setKinds(kinds.concat(k))};
+ $("mode").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-m]");if(!b)return;clearTimeout(kTimer);kTimer=setTimeout(()=>kHold(b.dataset.m),450)});
+ ["pointerup","pointercancel","pointerleave"].forEach(t=>$("mode").addEventListener(t,()=>clearTimeout(kTimer)));
+ $("mode").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-m]");if(!b)return;e.preventDefault();clearTimeout(kTimer);if(Date.now()-kHeldAt>800)kHold(b.dataset.m)});
+ $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||Date.now()-kHeldAt<800)return;const k=b.dataset.m;
+  if(!ld("kHint",false)){sv("kHint",true);setTimeout(()=>toast("Tip: press and hold to pick more than one"),1900)}
+  if(kinds.length===1&&kinds[0]===k)return;setKinds([k])});
 $("done").onclick=()=>{if(!draft.length)draft=TK();const ch=draft.join()!==topics.join();topics=draft;sv("topics",topics);$("sheet").hidden=true;navOn("nHome");if(ch||libDirty){libDirty=false;if(ch)focusT=null;renderStories();rebuild();window.scrollTo({top:0})}};
 const navOn=id=>document.querySelectorAll(".nav .ib").forEach(b=>b.classList.toggle("on",b.id===id));
 $("nHome").onclick=()=>{["sheet","saved","add","lib"].forEach(i=>$(i).hidden=true);$("libEdit").hidden=true;navOn("nHome");if(libDirty){libDirty=false;rebuild()}window.scrollTo({top:0,behavior:"smooth"})};

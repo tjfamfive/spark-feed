@@ -111,12 +111,12 @@ def posts(new_path, day):
         x = " ".join(str(o.get("x", "")).split())
         src = " ".join(str(o.get("s", "")).split())
         y = " ".join(str(o.get("y", "")).split())[:140]
-        k = "q" if o.get("k") == "q" else "i"
+        k = o.get("k") if o.get("k") in ("q", "l") else "i"
         m = o.get("m") if o.get("m") in MOTIFS else ""
         why = None
         if t not in TOPICS: why = "unknown topic"
         elif not 12 <= len(x) <= 420: why = "text length"
-        elif not src or len(src) > 140: why = "source"
+        elif (not src and k != "l") or len(src) > 140: why = "source"
         elif norm(x) in seen: why = "repeat"
         if why:
             skipped.append({"why": why, "x": x[:50]}); continue
