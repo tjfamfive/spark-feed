@@ -6,6 +6,9 @@
   python3 tools/daily.py photos NEW_PHOTOS.json
       Adds photo entries whose p/<id>.jpg is already in place to p/photos.json and p/photos.js.
       Keeps at most 1500 photos (starter photos, "s":1, are never dropped).
+  python3 tools/daily.py pixabay KEY YYYY-MM-DD
+      For every topic that got no new photo that day, finds one on Pixabay, saves it as p/pb-<id>.jpg
+      (900x900) and adds it like the photos command. KEY is the Pixabay API key; it is never written anywhere.
   python3 tools/daily.py manifest
       Rewrites version.json so the Android app downloads the changed files.
 
@@ -22,6 +25,39 @@ MOTIFS = {"phone", "coffee", "bed", "clock", "hourglass", "timer", "sticky", "bo
           "plant", "tree", "stairs", "key", "compass", "lighthouse", "bulb", "cross", "candle", "sun", "moon", "wind",
           "calendar", "checklist", "door", "scale", "gift", "chat", "magnifier", "crown", "battery", "anchor", "flame"}
 KEEP_DAYS, MAX_PHOTOS = 30, 1500
+PHRASES = {
+    "parenting": ["father and son", "mother and daughter", "family walking", "kids playing outside", "parent reading to child"],
+    "money": ["saving money jar", "wallet cash", "piggy bank", "coins on table", "minimalist home"],
+    "business": ["startup team", "entrepreneur laptop", "office meeting", "handshake", "small business owner"],
+    "advising": ["financial advisor meeting", "couple planning finances", "retirement couple", "calculator paperwork", "consultant client"],
+    "workout": ["gym workout", "weightlifting", "push ups", "kettlebell", "crossfit"],
+    "running": ["trail running", "marathon runners", "runner sunrise", "track sprint", "running road"],
+    "sports": ["basketball game", "soccer match", "football stadium", "baseball player", "tennis player"],
+    "focus": ["deep work desk", "chess", "archery target", "concentration", "library study"],
+    "discipline": ["early morning training", "boxing training", "martial arts", "rock climber", "rowing"],
+    "obstacles": ["mountain climbing", "hiker summit", "lighthouse storm", "climber cliff", "desert hike"],
+    "psychology": ["human emotion portrait", "crowd street", "thinking man", "people watching", "silhouette window"],
+    "social": ["friends laughing", "group dinner", "coffee conversation", "friends party", "team high five"],
+    "trading": ["stock chart", "trading desk", "wall street", "candlestick chart", "financial district"],
+    "faith": ["church light", "praying hands", "bible reading", "cross hill", "worship"],
+    "stoic": ["marble statue", "calm sea", "ancient ruins", "mountain lake", "man meditating"],
+    "habits": ["morning routine", "journal writing", "healthy breakfast", "alarm clock", "planner desk"],
+    "leadership": ["team leader", "team captain", "wolf pack", "eagle soaring", "speaker stage"],
+    "learning": ["library books", "student studying", "reading book", "notebook writing", "classroom"],
+    "communication": ["business conversation", "negotiation table", "public speaking", "two people talking", "podcast microphone"],
+    "mindset": ["sunrise mountain top", "athlete determination", "light bulb idea", "open road", "finish line"],
+    "health": ["sleeping peacefully", "morning light bedroom", "healthy food", "nature walk", "yoga sunrise"],
+    "love": ["couple holding hands", "wedding rings", "couple walking beach", "old couple smiling", "couple cooking together"],
+    "productivity": ["clean desk workspace", "hourglass", "calendar planner", "laptop coffee morning", "to do list"],
+    "nutrition": ["fresh vegetables", "healthy meal prep", "fruit bowl", "salad bowl", "farmers market"],
+    "sales": ["sales meeting", "handshake deal", "shop owner customer", "presentation office", "storefront"],
+    "risk": ["dice", "tightrope", "chess move", "crossroads", "stormy sky"],
+    "career": ["office professional", "job interview", "climbing stairs", "graduation", "team at work"],
+    "realestate": ["house exterior", "apartment building", "for sale sign house", "modern home", "house keys"],
+    "history": ["ancient ruins", "old library", "museum statue", "castle", "old map"],
+    "gratitude": ["sunrise coffee", "thank you note", "family dinner", "hands holding", "sunlight field"],
+    "world": ["city skyline night", "globe", "cargo ship port", "power lines", "busy market"],
+}
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -124,6 +160,9 @@ def photos(new_path):
         if o.get("src") == "pexels":
             e["src"] = "pexels"
             if str(o.get("u", "")).startswith("https://www.pexels.com/"): e["u"] = o["u"]
+        elif o.get("src") == "pixabay":
+            e["src"] = "pixabay"
+            if str(o.get("u", "")).startswith("https://pixabay.com/"): e["u"] = o["u"]
         data["photos"].append(e); have.add(i); added.append(i); files.append(f)
     removed = []
     extra = len(data["photos"]) - MAX_PHOTOS
@@ -141,6 +180,64 @@ def photos(new_path):
     bad = [e["i"] for e in data["photos"] if not os.path.isfile("p/" + e["i"] + ".jpg")]
     print(json.dumps({"added": len(added), "total": len(data["photos"]), "files": files + ["p/photos.json", "p/photos.js"],
                       "removed": removed, "listed_without_file": bad}))
+
+
+def curl(url, out=None):
+    import subprocess
+    cmd = ["curl", "-sS", "--max-time", "40", "-A", "SparkFeed/1.0", "-w", "%{http_code}", "-o", out or "-", url]
+    r = subprocess.run(cmd, capture_output=True)
+    if out: return int(r.stdout.decode()[-3:] or 0), None
+    body, code = r.stdout[:-3], int(r.stdout[-3:] or 0)
+    return code, body
+
+
+def pixabay(key, day):
+    import datetime, tempfile, time as _t, urllib.parse
+    from PIL import Image
+    assert DAY.match(day), "day must be YYYY-MM-DD"
+    data = json.load(open("p/photos.json", encoding="utf-8"))
+    have = {e["i"] for e in data["photos"]}
+    done = {e["t"][0] for e in data["photos"] if e.get("a") == day}
+    d = (datetime.date.fromisoformat(day) - datetime.date(2026, 12, 1)).days
+    q = d % 5
+    new, problems, tmp = [], [], tempfile.mkdtemp()
+    for t in TOPICS:
+        if t in done: continue
+        pick, best = None, (0, None)
+        for k in range(3):
+            phrase = PHRASES[t][(q + k) % 5]
+            words = [w[:5] for w in phrase.lower().split() if w not in ("and", "to", "of", "the", "a", "on", "for")]
+            url = "https://pixabay.com/api/?" + urllib.parse.urlencode({"key": key, "q": phrase, "image_type": "photo",
+                  "safesearch": "true", "per_page": 50, "min_width": 1000, "min_height": 900})
+            code, body = curl(url); _t.sleep(0.8)
+            if code == 429: _t.sleep(30); code, body = curl(url)
+            if code != 200: problems.append(t + ": search HTTP " + str(code)); continue
+            for h in json.loads(body).get("hits", []):
+                if "pb-" + str(h["id"]) in have or not str(h.get("largeImageURL", "")).startswith("https://pixabay.com/"): continue
+                tags = str(h.get("tags", "")).lower()
+                score = sum(1 for w in words if w in tags) / max(1, len(words))   # how well its tags match the phrase
+                if score == 1: pick = h; break
+                if score > best[0]: best = (score, h)
+            if pick: break
+        if not pick and best[0] >= 0.5: pick = best[1]
+        if not pick:
+            problems.append(t + ": nothing new found"); continue
+        i, raw = "pb-" + str(pick["id"]), os.path.join(tmp, "raw.jpg")
+        code, _ = curl(pick["largeImageURL"], raw)
+        try:
+            assert code == 200
+            im = Image.open(raw).convert("RGB")
+            w, h = im.size; s = min(w, h)
+            im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).resize((900, 900), Image.LANCZOS)
+            im.save("p/" + i + ".jpg", "JPEG", quality=78, optimize=True, progressive=True)
+        except Exception as ex:
+            problems.append(t + ": download failed (" + str(code) + ")"); continue
+        have.add(i)
+        new.append({"i": i, "t": [t], "n": str(pick.get("user", ""))[:60], "a": day, "src": "pixabay", "u": pick.get("pageURL", "")})
+    print(json.dumps({"pixabay_found": len(new), "problems": problems}))
+    if new:
+        json.dump(new, open(os.path.join(tmp, "new.json"), "w"))
+        photos(os.path.join(tmp, "new.json"))
 
 
 def manifest():
@@ -161,5 +258,6 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "posts": posts(sys.argv[2], sys.argv[3])
     elif cmd == "photos": photos(sys.argv[2])
+    elif cmd == "pixabay": pixabay(sys.argv[2], sys.argv[3])
     elif cmd == "manifest": manifest()
     else: print(__doc__)
