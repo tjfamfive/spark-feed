@@ -77,7 +77,7 @@ audio.ca{display:block;width:calc(100% - 24px);margin:10px 12px 0}
 .story{position:relative}.pinb{position:absolute;top:0;right:2px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--bg)}.pinb svg{width:13px;height:13px}
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:620px;margin:0 auto;padding:8px 14px;border-bottom:1px solid var(--line)}.tbar[hidden]{display:none}.tbar b{font-size:17px;overflow-wrap:anywhere}
 .pinbtn{flex:none}.pinbtn svg{width:16px;height:16px}.pinbtn.on{background:var(--ink);color:var(--bg)}.chip .pi{display:inline-grid}.chip .pi svg{width:14px;height:14px}
-.logo{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+.logo{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 .lgflash{position:absolute;left:0;top:calc(100% + 12px);z-index:30;white-space:nowrap;font:700 15px/1.2 Montserrat,sans-serif;padding:10px 14px;border-radius:14px;background:#15151A;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;animation:lgIn 2.8s ease forwards}
 .lgflash::before{content:"";position:absolute;left:24px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#15151A}
 @keyframes lgIn{0%{opacity:0;transform:translateY(-6px) scale(.96)}8%{opacity:1;transform:none;color:#FFB224;text-shadow:0 0 14px #FFB224}16%{color:#fff;text-shadow:none}24%{color:#FFB224;text-shadow:0 0 14px #FFB224}34%{color:#fff;text-shadow:none}85%{opacity:1}100%{opacity:0}}
@@ -174,6 +174,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav .ib.on .ic{stroke-width:2.6}
 .ov{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding-bottom:40px}
 .ov[hidden],#busy[hidden]{display:none}
+#busyStop{min-height:32px;min-width:0;padding:0 12px;font-size:15px}
+#busyStop[hidden],#albumBtn[hidden],#albumTip[hidden]{display:none}
 .ovh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .ovh h2{margin:0 auto 0 0;font-size:20px}
 .wrap{max-width:560px;margin:0 auto;padding:16px}
@@ -294,6 +296,8 @@ textarea.in{min-height:110px;resize:vertical}
   <div class="wrap">
     <p class="note" style="margin:0 0 12px">Real photos you add here show up behind the words in your feed. Claude sorts each one into topics, and you can tap any photo to change its topics.</p>
     <label class="btn pri" style="position:relative;width:100%;cursor:pointer"><input type="file" id="libFiles" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer">Add photos</label>
+    <label class="btn" id="albumBtn" hidden style="position:relative;width:100%;margin-top:10px;cursor:pointer"><input type="file" id="albumFiles" accept="image/*,.sparkalbum" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer">Add a whole album</label>
+    <p class="note" id="albumTip" style="margin:10px 0 0"></p>
     <a class="btn" style="width:100%;margin-top:10px;text-decoration:none" href="https://unsplash.com/collections/wESfzRccwrE/spark-feed-photos" target="_blank" rel="noopener">Open my Unsplash photos</a>
     <p class="note" id="libCount" style="margin-top:14px"></p>
     <div class="chips" id="libChips" style="margin:10px 0 12px"></div>
@@ -348,7 +352,7 @@ textarea.in{min-height:110px;resize:vertical}
   <div class="wrap" id="apprBody"></div>
 </div>
 
-<div id="busy" hidden><span class="spin"></span><span id="busyTxt">Writing fresh posts…</span></div>
+<div id="busy" hidden><span class="spin"></span><span id="busyTxt">Writing fresh posts…</span><button class="btn" id="busyStop" type="button" hidden>Stop</button></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1383,7 +1387,12 @@ $("savePost").onclick=()=>{const x=$("fText").value.trim();if(!x&&!upData){toast
 
 
 /* ---------- photo library ---------- */
-const persistPhot=()=>{if(!sv("photos",phot))sv("photos",phot.slice(-12))};
+const PDB={on:false,db:null,
+ open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open("spark-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+ run(mode,fn){return this.open().then(db=>new Promise((ok,no)=>{const t=db.transaction("photos",mode),q=fn(t.objectStore("photos"));t.oncomplete=()=>ok(q&&"result"in q?q.result:undefined);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}))},
+ all(){return this.run("readonly",st=>st.getAll())},put(o){return this.run("readwrite",st=>st.put(o))},del(id){return this.run("readwrite",st=>st.delete(id))},
+ putMany(l){return this.run("readwrite",st=>{for(const o of l)st.put(o)})}};
+const persistPhot=(o,gone)=>{if(PDB.on){(gone?PDB.del(gone):o?PDB.put(o):PDB.putMany(phot)).catch(()=>toast("Couldn’t save that photo on this phone"));return}if(!sv("photos",phot))sv("photos",phot.slice(-12))};
 let libDirty=false,libFilter="all",libSel="",libDelArm=false;
 const tagLabel=x=>x.tags.length?x.tags.map(t=>T[t]?T[t][0]:"").filter(Boolean).join(" · "):"Any topic";
 function renderLib(){
@@ -1407,7 +1416,7 @@ function renderDef(){const on=DEF.length-DEF.filter(d=>defOff.has(d.i)).length,c
  $("defMore").hidden=list.length<=defShow;$("defMore").textContent=`Show more (${list.length-defShow} left)`}
 function renderEdit(){const x=phot.find(p=>p.id===libSel),el=$("libEdit");if(!x){el.hidden=true;el.innerHTML="";return}
  el.innerHTML=`<div class="ed"><img src="${x.img}" alt=""><div><b>Which topics fit this photo?</b><span class="note">Pick none to use it for any topic.</span></div></div><div class="chips">${Object.keys(T).map(k=>`<button class="chip${x.tags.includes(k)?" on":""}" data-et="${k}" style="--c:hsl(${T[k][1]} 65% 50%)"><i></i>${esc(T[k][0])}</button>`).join("")}</div><div class="row" style="margin:14px 0 0"><button class="btn" data-ea="del" style="flex:1">${libDelArm?"Tap again to remove":"Remove photo"}</button><button class="btn pri" data-ea="ok" style="flex:1">Done</button></div>`;el.hidden=false}
-const savePhot=x=>{persistPhot();if(photoCol)write(()=>photoCol.doc(x.id).set({img:x.img,tags:x.tags,at:x.at||Date.now()}));libDirty=true};
+const savePhot=x=>{persistPhot(x);if(photoCol)write(()=>photoCol.doc(x.id).set({img:x.img,tags:x.tags,at:x.at||Date.now()}));libDirty=true};
 $("defChips").addEventListener("click",e=>{const b=e.target.closest("[data-df]");if(b){defFilter=b.dataset.df;defShow=60;renderDef()}});
 $("defGrid").addEventListener("click",e=>{const b=e.target.closest("[data-dp]");if(!b)return;const i=b.dataset.dp;if(defOff.has(i))defOff.delete(i);else defOff.add(i);sv("defOff",[...defOff]);libDirty=true;renderLib()});
 $("defTog").onclick=()=>{defOn=!defOn;sv("defOn",defOn);libDirty=true;renderLib();toast(defOn?"Built-in photos on":"Built-in photos off")};
@@ -1417,22 +1426,33 @@ $("libGrid").addEventListener("click",e=>{const b=e.target.closest("[data-ph]");
 $("libEdit").addEventListener("click",e=>{const x=phot.find(p=>p.id===libSel);if(!x)return;const t=e.target.closest("[data-et]"),a=e.target.closest("[data-ea]");
  if(t){const k=t.dataset.et;x.tags=x.tags.includes(k)?x.tags.filter(v=>v!==k):x.tags.concat(k);savePhot(x);renderLib();return}
  if(a&&a.dataset.ea==="ok"){libSel="";renderLib();return}
- if(a&&a.dataset.ea==="del"){if(!libDelArm){libDelArm=true;renderEdit();return}phot=phot.filter(p=>p.id!==x.id);persistPhot();if(photoCol)write(()=>photoCol.doc(x.id).delete());libSel="";libDelArm=false;libDirty=true;renderLib();toast("Photo removed")}});
+ if(a&&a.dataset.ea==="del"){if(!libDelArm){libDelArm=true;renderEdit();return}phot=phot.filter(p=>p.id!==x.id);persistPhot(null,x.id);if(photoCol)write(()=>photoCol.doc(x.id).delete());libSel="";libDelArm=false;libDirty=true;renderLib();toast("Photo removed")}});
 async function tagPhoto(blob){if(!sample||!canSee)return[];
  try{const keys=Object.keys(T);const prompt=`Look at this photo. Which of these feed topics would it make a good background picture for? Topics: ${keys.map(k=>k+" ("+T[k][0]+")").join(", ")}. Return JSON {"topics": [1 to 4 topic keys]}.`;
   let v;if(typeof sample.json==="function")v=await sample.json(prompt,{images:[blob],modelTier:"quick"});else{const r=await sample(prompt,{images:[blob],modelTier:"quick"});const mm=String(r.text||"").match(/\{[\s\S]*\}/);v=mm?JSON.parse(mm[0]):{}}
   return ((v&&v.topics)||[]).filter(k=>T[k]).slice(0,4)}catch(e){return[]}}
-async function addPhotos(list){const files=[...(list||[])].slice(0,60);if(!files.length)return;const inLib=!$("lib").hidden;
- $("busy").hidden=false;let n=0,ok=0,tagged=0;
- for(const f of files){n++;$("busyTxt").textContent=`Adding photo ${n} of ${files.length}…`;
-  try{const blob=await shrink(f),img=await toData(blob);if(!okImg(img))continue;const tags=await tagPhoto(blob);if(tags.length)tagged++;
-   const o={id:"P"+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),img,tags,at:Date.now()};phot.push(o);ok++;savePhot(o);libFilter="all";renderLib()}catch(err){}}
- $("busy").hidden=true;
- toast(ok?`Added ${ok} photo${ok>1?"s":""}${ok-tagged?`. ${tagged?ok-tagged+" weren't sorted, so they'll be used for any topic":(inLib?"Tap a photo to pick its topics":"Pick their topics anytime in the photo tab")}`:""}`:"Couldn’t use those images");
- if(ok){updateCta();if(!inLib){libDirty=false;renderStories();rebuild();window.scrollTo({top:0,behavior:"smooth"})}}}
+let addStop=false;
+async function addPhotos(list){const all0=[...(list||[])].filter(f=>!f.type||/^image\//.test(f.type)),files=all0.slice(0,300);if(!files.length){if(list&&list.length)toast("No photos found there");return}const inLib=!$("lib").hidden;
+ if(all0.length>300)toast("Adding the first 300 photos");
+ addStop=false;$("busy").hidden=false;$("busyStop").hidden=files.length<4;let n=0,ok=0,tagged=0,tries=0;
+ for(const f of files){if(addStop)break;n++;$("busyTxt").textContent=`Adding photo ${n} of ${files.length}…`;
+  try{const blob=await shrink(f),img=await toData(blob);if(!okImg(img))continue;let tags=[];if(tries<40){tries++;tags=await tagPhoto(blob)}if(tags.length)tagged++;
+   const o={id:"P"+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),img,tags,at:Date.now()};phot.push(o);ok++;savePhot(o);libFilter="all";if(ok%10===1)renderLib()}catch(err){}}
+ $("busy").hidden=true;$("busyStop").hidden=true;renderLib();
+ toast(ok?`Added ${ok} photo${ok>1?"s":""}${addStop?" (stopped)":""}${ok-tagged?`. ${tagged?ok-tagged+" weren't sorted, so they'll be used for any topic":(inLib?"Tap a photo to pick its topics":"Pick their topics anytime in the photo tab")}`:""}`:"Couldn’t use those images");
+ if(ok){updateCta();if(!inLib){libDirty=false;renderStories();rebuild();window.scrollTo({top:0,behavior:"smooth"})}else libDirty=true}}
+$("busyStop").onclick=()=>{addStop=true;$("busyTxt").textContent="Stopping…"};
 $("libFiles").onchange=e=>{const f=e.target.files;addPhotos(f).finally(()=>{e.target.value=""})};
+$("albumFiles").onchange=e=>{const f=e.target.files;addPhotos(f).finally(()=>{e.target.value=""})};
+{const A=window.SparkAndroid,album=!!(A&&typeof A.albumPicker==="function");$("albumBtn").hidden=!album;
+ $("albumTip").textContent=album?"Pick a folder, like Camera or Screenshots, and every photo in it is added (up to 300 at a time).":A?"To add a whole album in one go, install the newest Spark app. For now, pick many photos at once with Add photos.":"To add lots at once, tap Add photos and select many. Some pickers have a Select all option inside an album.";}
 document.querySelectorAll(".pick").forEach(i=>i.addEventListener("change",e=>{const f=[...(e.target.files||[])];e.target.value="";if(!$("add").hidden){$("add").hidden=true;navOn("nHome")}addPhotos(f)}));
 function updateCta(){const hid=ld("ctaHidden",false);$("photoCta").hidden=hid||phot.length>=5}
+(async()=>{if(!window.indexedDB)return;try{const got=await PDB.all(),have=new Map((got||[]).filter(x=>x&&okImg(x.img)).map(x=>[x.id,x]));let moved=0;
+ for(const x of phot)if(!have.has(x.id)){have.set(x.id,x);moved++}
+ if(moved)await PDB.putMany([...have.values()]);PDB.on=true;try{localStorage.removeItem("spark.photos")}catch(e){}
+ const before=phot.length;phot=[...have.values()].sort((a,b)=>(a.at||0)-(b.at||0));
+ if(phot.length!==before){updateCta();libDirty=true;if(!$("lib").hidden)renderLib();rebuild()}}catch(e){}})();
 $("ctaX").onclick=()=>{sv("ctaHidden",true);updateCta()};
 updateCta();
 const openLib=()=>{["sheet","saved","add"].forEach(i=>$(i).hidden=true);libSel="";renderLib();$("lib").hidden=false;navOn("nLib")};
@@ -1466,7 +1486,10 @@ persistFavs();renderStories();more();
   let f=lg.querySelector(".lgflash");if(f)f.remove();f=document.createElement("span");f.className="lgflash";f.setAttribute("role","status");f.textContent="One spark can light the way.";lg.appendChild(f);setTimeout(()=>f.remove(),2900)};
  lg.addEventListener("pointerdown",()=>{clearTimeout(hold);hold=setTimeout(flash,450)});
  for(const ev of ["pointerup","pointerleave","pointercancel"])lg.addEventListener(ev,()=>clearTimeout(hold));
- lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(Date.now()-last>800)flash()});}
+ lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(Date.now()-last>800)flash()});
+ lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Tap to refresh the feed");lg.tabIndex=0;
+ lg.addEventListener("click",()=>{if(Date.now()-last<800)return;refreshFeed()});
+ lg.addEventListener("keydown",e=>{if(e.key==="Enter")refreshFeed()});}
 
 /* ---------- Android app: new quotes from ZenQuotes when the built-in posts run out and the phone is online ---------- */
 var ZQ_TOPICS=[[/\b(god|lord|jesus|christ|faith|pray|prayer|heaven|spirit|soul|grace)\b/,"faith"],[/\b(stock|market|trade|trader|trading|specul)/,"trading"],[/\b(money|wealth|rich|poor|riches|spend|saving|debt|invest|fortune)/,"money"],[/\b(business|company|customer|entrepreneur|profit|product)/,"business"],[/\b(child|children|parent|mother|father|son|daughter|family)/,"parenting"],[/\b(run|runs|running|race|marathon|mile)\b/,"running"],[/\b(exercise|strength|strong|muscle|fitness|sweat)/,"workout"],[/\b(health|sleep|rest|breath|body)\b/,"health"],[/\b(game|games|sport|sports|athlete|athletes|coach|player|players|champion|champions|win|winning|winner|ball|team|teams)\b/,"sports"],[/\b(lead|leader|leadership|team|command)/,"leadership"],[/\b(learn|learning|knowledge|study|read|reading|book|teach|teacher|wisdom|wise)/,"learning"],[/\b(habit|habits|routine|daily|every day)/,"habits"],[/\b(discipline|self-control|willpower|effort|hard work|persist)/,"discipline"],[/\b(focus|attention|distract|concentrat|present moment)/,"focus"],[/\b(obstacle|fail|failure|adversity|struggle|hardship|difficult|courage|fear|pain)/,"obstacles"],[/\b(listen|speak|speech|words|talk|conversation|silence)/,"communication"],[/\b(friend|friends|people|others|kindness|kind|love|relationship)/,"social"],[/\b(calm|virtue|patience|patient|accept|death|die|control)/,"stoic"],[/\b(mind|think|thought|thoughts|emotion|feel|feeling|happiness|happy)/,"psychology"],[/\b(advice|plan|planning|future|retire)/,"advising"]];
