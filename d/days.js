@@ -1,0 +1,1 @@
+window.SPARK_DAYS=[];
