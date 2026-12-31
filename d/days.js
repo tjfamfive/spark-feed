@@ -1,1 +1,1 @@
-window.SPARK_DAYS=[];
+window.SPARK_DAYS=["2026-12-31"];
