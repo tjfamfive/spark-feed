@@ -1670,16 +1670,17 @@ feed.addEventListener("click",onPost);$("savedBody").addEventListener("click",on
 
 persistFavs();persistDids();renderStories();stamp();more();
 
-/* ---------- tap the logo: refresh and jump to the top. Hold it: the tagline flashes and the feed goes back ---------- */
+/* ---------- tap the logo: the tagline flashes, the feed refreshes and jumps to the top. Hold it: the feed goes back ---------- */
 {const lg=document.querySelector(".logo");let hold=0,last=0,held=false;
- const flash=()=>{last=Date.now();held=true;undoRefresh();const w=lg.querySelector(".lgw");w.classList.remove("zap");void w.offsetWidth;w.classList.add("zap");
+ const back=()=>{last=Date.now();held=true;undoRefresh()};
+ const flash=()=>{
   const t=lg.querySelector(".lgt");if(t&&getComputedStyle(t).display!=="none"){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");return}
   let f=lg.querySelector(".lgflash");if(f)f.remove();f=document.createElement("span");f.className="lgflash";f.setAttribute("role","status");f.textContent="One spark can light the way.";lg.appendChild(f);setTimeout(()=>f.remove(),2900)};
- lg.addEventListener("pointerdown",()=>{held=false;clearTimeout(hold);hold=setTimeout(flash,450)});
+ lg.addEventListener("pointerdown",()=>{held=false;clearTimeout(hold);hold=setTimeout(back,450)});
  for(const ev of ["pointerup","pointerleave","pointercancel"])lg.addEventListener(ev,()=>clearTimeout(hold));
- lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(!held)flash()});
+ lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(!held)back()});
  lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Tap to refresh the feed, hold to go back");lg.tabIndex=0;
- lg.addEventListener("click",()=>{if(held){held=false;return}refreshFeed()});
+ lg.addEventListener("click",()=>{if(held){held=false;return}refreshFeed();flash()});
  lg.addEventListener("keydown",e=>{if(e.key==="Enter")refreshFeed();else if(e.key==="Backspace")undoRefresh()});}
 
 /* ---------- Android app: new quotes from ZenQuotes when the built-in posts run out and the phone is online ---------- */
