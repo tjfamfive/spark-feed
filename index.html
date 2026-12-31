@@ -124,6 +124,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .story small{font-size:12px;width:80px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:manual;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .story.on small{font-weight:700}
+.story.on .ring{background:#FF7A00;box-shadow:0 0 0 2px #FF7A00}
 .story.off .ring{background:var(--line)}
 .post{max-width:470px;margin:0 auto 6px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
@@ -1132,7 +1133,7 @@ loadDaily().catch(()=>{try{const sc=document.createElement("script");sc.src="d/d
 /* ---------- video clips (v/videos.json; files v/<id>.mp4 with poster v/<id>.jpg) ---------- */
 const VID=[];let vidOn=ld("vidOn",true);const VPICK=new Map();
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
-function mergeVid(list){if(!Array.isArray(list))return 0;const have=new Set(VID.map(d=>d.i));let n=0;for(const d of list){if(!d||typeof d.i!=="string"||!/^[A-Za-z0-9_-]{3,40}$/.test(d.i)||have.has(d.i)||!Array.isArray(d.t))continue;const t=d.t.filter(k=>typeof k==="string"&&T[k]);if(!t.length)continue;VID.push({i:d.i,t,n:String(d.n||"").slice(0,60),src:String(d.src||"").slice(0,20),u:/^https:\/\/(www\.)?(pexels\.com|pixabay\.com)\//.test(d.u||"")?d.u:"",a:String(d.a||"").slice(0,10)});have.add(d.i);n++}if(n&&feed.children.length<=10)rebuild();return n}
+function mergeVid(list){if(!Array.isArray(list))return 0;const have=new Set(VID.map(d=>d.i));let n=0;for(const d of list){if(!d||typeof d.i!=="string"||!/^[A-Za-z0-9_-]{3,40}$/.test(d.i)||have.has(d.i)||!Array.isArray(d.t))continue;const t=d.t.filter(k=>typeof k==="string"&&T[k]);if(!t.length)continue;VID.push({i:d.i,t,n:String(d.n||"").slice(0,60),src:String(d.src||"").slice(0,20),u:/^https:\/\/(www\.)?(pexels\.com|pixabay\.com)\//.test(d.u||"")?d.u:"",a:String(d.a||"").slice(0,10)});have.add(d.i);n++}if(n&&feed.children.length<=10&&!past.length&&!rfCancel&&window.scrollY<200)rebuild("load");return n}
 fetch("v/videos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>mergeVid(j&&j.videos)).catch(()=>{try{const sc=document.createElement("script");sc.src="v/videos.js";sc.onload=()=>mergeVid((window.SPARK_VIDEOS||{}).videos);sc.onerror=()=>{};document.head.appendChild(sc)}catch(e){}});
 const VRECENT=[];
 function vidPick(p){if(!vidOn||!VID.length||p.id[0]==="S"||p.id[0]==="U"||p.id[0]==="M")return null;if(VPICK.has(p.id))return VPICK.get(p.id);
@@ -1268,13 +1269,19 @@ function more(){
 }
 function appendUnlock(){const el=document.createElement("article");el.className="post";el.style.setProperty("--acc","#3b82f6");
  el.innerHTML=`<div class="ph"><span class="av" style="--g:${grad(10)}"><span>${avatar("mindset")}</span></span><span class="who"><b>Spark</b><small>Your feed</small></span></div><div class="img">${art({id:"Uend",t:"mindset",m:"bolt",k:"i",x:"Keep going. There’s always more to learn.",s:""})}</div><div class="cap" style="padding-top:12px"><p><b>You’re all caught up on the built-in posts.</b> Turn on endless posts and Claude will keep writing new ones in your topics.</p><button class="btn pri" data-a="unlock" style="width:100%;margin-top:12px">Turn on endless posts</button></div>`;feed.appendChild(el)}
-/* undo a refresh: the last few feeds are kept, posts and scroll place included, until the feed changes some other way */
-let past=[];
-const feedNow=()=>({els:[...feed.children],q:new Set(queued),y:window.scrollY});
-function undoRefresh(){const o=past.pop();if(!o){toast("Nothing to undo. Hold the logo to refresh");return}
- stopSay();feed.replaceChildren(...o.els);queued.clear();o.q.forEach(id=>queued.add(id));refreshHearts();new Set(o.els.map(e=>e.dataset.id).filter(Boolean)).forEach(paintDid);
- window.scrollTo({top:o.y});toast("Refresh undone")}
-function rebuild(keepPast){if(keepPast!==true)past=[];stopSay();feed.innerHTML="";PICK.clear();VPICK.clear();VRECENT.length=0;RECENT.length=0;queued.clear();unlockShown=false;more()}
+/* Tap the logo to go back: the last few feeds are kept, with their posts, scroll place, topic and filters.
+   rebuild("load") is for new data arriving by itself: it is not a step you can go back over. */
+let past=[],shownAs=null,rfCancel=null;
+const feedNow=why=>({why,els:[...feed.children],q:new Set(queued),y:window.scrollY,t:shownAs?shownAs.t:focusT,k:shownAs?shownAs.k:kinds.slice()});
+const stamp=()=>{shownAs={t:focusT,k:kinds.slice()}};
+function undoRefresh(){
+ if(rfCancel){rfCancel();toast("Refresh stopped");return}
+ const o=past.pop();if(!o){toast("Nothing to go back to. Hold the logo to refresh");return}
+ stopSay();const other=o.t!==focusT||o.k.join()!==kinds.join();
+ if(other){focusT=o.t&&T[o.t]&&!T[o.t][3]?o.t:null;kinds=o.k.slice();sv("kinds",kinds);renderMode();renderStories()}
+ feed.replaceChildren(...o.els.filter(e=>!HID[e.dataset.id]));queued.clear();o.q.forEach(id=>queued.add(id));stamp();refreshHearts();new Set(o.els.map(e=>e.dataset.id).filter(Boolean)).forEach(paintDid);
+ window.scrollTo({top:o.y});toast(o.why==="refresh"?"Refresh undone":focusT?"Back to "+T[focusT][0]:"Back to your feed")}
+function rebuild(why){if(why!=="load"&&feed.children.length)past=past.concat(feedNow(why==="refresh"?"refresh":"")).slice(-8);stamp();stopSay();feed.innerHTML="";PICK.clear();VPICK.clear();VRECENT.length=0;RECENT.length=0;queued.clear();unlockShown=false;more()}
 
 /* ---------- Claude-written posts ---------- */
 async function genMore(){
@@ -1377,7 +1384,7 @@ async function sync(){
 async function syncPhot(){const rp=new Set(),before=phot.length;const have=new Map(phot.map(x=>[x.id,x]));
  await pullAll(photoCol,(id,v)=>{if(!okImg(v.img))return;rp.add(id);if(!have.has(id))have.set(id,{id,img:v.img,tags:(Array.isArray(v.tags)?v.tags:[]).filter(k=>T[k]),at:+v.at||0})});
  for(const o of phot)if(!rp.has(o.id)){const b={img:o.img,tags:o.tags,at:o.at||Date.now()};write(()=>photoCol.doc(o.id).set(b))}
- phot=[...have.values()].sort((a,b)=>(a.at||0)-(b.at||0));persistPhot();if(typeof updateCta==="function")updateCta();if(phot.length!==before)rebuild()}
+ phot=[...have.values()].sort((a,b)=>(a.at||0)-(b.at||0));persistPhot();if(typeof updateCta==="function")updateCta();if(phot.length!==before)rebuild("load")}
 
 /* ---------- saved ---------- */
 let tab="saved";
@@ -1470,11 +1477,14 @@ $("bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];restore(f).fi
 $("nTopics").addEventListener("click",()=>{hidNote();bkSetup()});
 const plural=(n,w)=>n+" new "+w+(n===1?"":"s");
 async function refreshFeed(){const b=document.querySelector(".logo");if(b.classList.contains("rf"))return;b.classList.add("rf");window.__refreshAt=Date.now();
- let n=0,ph=0;try{[n,ph]=await Promise.all([loadDaily().catch(()=>0),loadPhotos().catch(()=>0)])}catch(e){}
- const was=feedNow();rebuild(true);if(was.els.length)past=past.concat(was).slice(-5);window.scrollTo({top:0,behavior:"smooth"});
+ let n=0,ph=0;let stopped=false;
+ // new posts get up to 1.2 seconds to arrive, then the feed changes anyway; late ones join as you scroll
+ await Promise.race([Promise.all([loadDaily().catch(()=>0),loadPhotos().catch(()=>0)]).then(a=>{[n,ph]=a}),new Promise(ok=>setTimeout(ok,1200)),new Promise(ok=>{rfCancel=()=>{stopped=true;ok()}})]).catch(()=>{});rfCancel=null;
+ if(stopped){b.classList.remove("rf");return}
+ rebuild("refresh");window.scrollTo({top:0,behavior:"smooth"});
  const A=window.SparkAndroid;
  if(A&&typeof A.checkUpdate==="function"){try{A.checkUpdate()}catch(e){toast("Feed refreshed")}}
- else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed. Tap the logo to undo");
+ else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed. Tap the logo to go back");
  setTimeout(()=>b.classList.remove("rf"),A?1500:700)}
 $("picDl").onclick=savePic;
 $("nTopics").addEventListener("click",()=>{$("rvtog").checked=rvOn;$("lrtog").checked=learnOn;lrNote()});
@@ -1625,7 +1635,7 @@ function updateCta(){const hid=ld("ctaHidden",false);$("photoCta").hidden=hid||p
  for(const x of phot)if(!have.has(x.id)){have.set(x.id,x);moved++}
  if(moved)await PDB.putMany([...have.values()]);PDB.on=true;try{localStorage.removeItem("spark.photos")}catch(e){}
  const before=phot.length;phot=[...have.values()].sort((a,b)=>(a.at||0)-(b.at||0));
- if(phot.length!==before){updateCta();libDirty=true;if(!$("lib").hidden)renderLib();rebuild()}}catch(e){}})();
+ if(phot.length!==before){updateCta();libDirty=true;if(!$("lib").hidden)renderLib();rebuild("load")}}catch(e){}})();
 $("ctaX").onclick=()=>{sv("ctaHidden",true);updateCta()};
 updateCta();
 const openLib=()=>{["sheet","saved","add"].forEach(i=>$(i).hidden=true);libSel="";renderLib();$("lib").hidden=false;navOn("nLib")};
