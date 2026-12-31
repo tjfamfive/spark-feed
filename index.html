@@ -141,7 +141,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vtag{position:absolute;top:3cqw;right:3cqw;z-index:3;display:flex;align-items:center;gap:1cqw;padding:1cqw 2.2cqw;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:2.8cqw;font-weight:700;pointer-events:none}
 .rvt{left:3cqw;right:auto;background:#FFB224;color:#1a1a20}
 #picImg{width:100%;border-radius:14px;display:block;background:#222}
-#picDl{display:block;text-align:center;margin-top:12px}
+#picDl{display:block;width:100%;margin-top:12px}
 #picDl[hidden]{display:none}
 .vtag svg{width:3cqw;height:3cqw;fill:#fff}
 .acts .ib.say.on .ic{stroke:#3b82f6}
@@ -273,7 +273,7 @@ textarea.in{min-height:110px;resize:vertical}
 
 <div id="picv" class="ov" hidden>
   <div class="ovh"><h2>Your picture</h2><button class="btn" id="picClose">Close</button></div>
-  <div class="wrap"><img id="picImg" alt="This post as a picture"><p class="note" id="picNote"></p><a class="btn pri" id="picDl" download="spark.jpg">Download</a></div>
+  <div class="wrap"><img id="picImg" alt="This post as a picture"><p class="note" id="picNote"></p><button class="btn pri" id="picDl">Save picture</button></div>
 </div>
 
 <div id="saved" class="ov" hidden>
@@ -1068,14 +1068,18 @@ async function drawPic(p,el){
  g.save();g.translate(L+lw+2,ly-34);g.scale(.85,.85);g.strokeStyle="#FFB224";g.lineWidth=5;g.lineCap="round";g.stroke(new Path2D("M8 26 L20 14 M14 36 L30 33 M4 18 L6 4"));g.restore();
  g.font='700 26px "Atkinson Hyperlegible", sans-serif';g.fillStyle="#FFB224";g.textAlign="right";g.fillText("One spark can light the way.",W-L,ly-6);
  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.9))}
-let picURL="";
+let picURL="",picBlob=null,DL=null;
+(async()=>{try{if(window.claude&&typeof claude.use==="function")DL=await claude.use("downloads")}catch(e){}})();
 async function sharePic(p,el){if(!p||!p.x)return;toast("Making your picture…");let blob;try{blob=await drawPic(p,el)}catch(e){toast("Couldn’t make the picture");return}
  bump(p.t,2);const A=window.SparkAndroid;
  if(A&&typeof A.shareImage==="function"){try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});if(A.shareImage(b64))return}catch(e){}toast("Couldn’t open sharing");return}
  const file=new File([blob],"spark.jpg",{type:"image/jpeg"});
  if(!A&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
- if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(blob);$("picImg").src=picURL;$("picDl").href=picURL;$("picDl").hidden=!!A;
- $("picNote").textContent=A?"To send pictures straight to texts and Instagram, install the newest Spark app.":"Press and hold the picture to save or share it, or tap Download.";$("picv").hidden=false}
+ if(picURL)URL.revokeObjectURL(picURL);picURL=URL.createObjectURL(blob);picBlob=blob;$("picImg").src=picURL;$("picDl").hidden=!!A;
+ $("picNote").textContent=A?"To send pictures straight to texts and Instagram, install the newest Spark app.":"Save it, then share it from your photos or files.";$("picv").hidden=false}
+async function savePic(){if(!picBlob)return;
+ if(DL){try{await DL.save({filename:"spark.jpg",data:picBlob});toast("Picture saved")}catch(e){const c=e&&e.code;if(c==="declined")return;toast(c==="host_unavailable"?"This app can’t save files. Open Spark in a browser to save it.":"Couldn’t save the picture")}return}
+ const a=document.createElement("a");a.href=picURL;a.download="spark.jpg";document.body.appendChild(a);a.click();a.remove()}
 function append(items){const f=document.createElement("div");f.innerHTML=items.map(card).join("");[...f.children].forEach(el=>{feed.appendChild(el);seenIO.observe(el)});items.forEach(p=>queued.add(p.id))}
 let guard=0;
 function more(){
@@ -1183,6 +1187,7 @@ $("lrtog").onchange=e=>{learnOn=e.target.checked;sv("learnOn",learnOn);lrNote();
 $("rvtog").onchange=e=>{rvOn=e.target.checked;sv("rvOn",rvOn);toast(rvOn?"Saved posts will come back now and then":"Saved posts won’t come back")};
 $("lrReset").onclick=()=>{TS={};sv("tscore",TS);DW.clear();lrNote();toast("Starting over")};
 $("picClose").onclick=()=>{$("picv").hidden=true};
+$("picDl").onclick=savePic;
 $("nTopics").addEventListener("click",()=>{$("rvtog").checked=rvOn;$("lrtog").checked=learnOn;lrNote()});
 $("vidtog").onchange=e=>{vidOn=e.target.checked;sv("vidOn",vidOn);libDirty=true;toast(vidOn?(VID.length?"Video posts on":"Video posts on. Clips will appear once they’re added"):"Video posts off")};
 $("nTopics").onclick=()=>{draft=topics.slice();renderChips();renderCt();ctNote();renderSortChips();$("aitog").checked=aiOn;$("vidtog").checked=vidOn;$("sheet").hidden=false;navOn("nTopics")};
