@@ -41,7 +41,7 @@
   window.__sparkNet = function (id, status, body) { var p = nets[id]; if (!p) return; delete nets[id]; status >= 200 && status < 300 ? p[0](body) : p[1](new Error("HTTP " + status)); };
   // Back button: close whatever sheet is open first.
   window.sparkBack = function () {
-    var pairs = [["postMenu", "pmCancel"], ["picv", "picClose"], ["search", "closeSearch"], ["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["lib", "closeLib"], ["sheet", "done"]];
+    var pairs = [["gparty", "gOk"], ["postMenu", "pmCancel"], ["picv", "picClose"], ["search", "closeSearch"], ["sortMenu", "sortClose"], ["appr", "closeAppr"], ["share", "closeShare"], ["acct", "closeAcct"], ["add", "closeAdd"], ["saved", "closeSaved"], ["didit", "closeDid"], ["lib", "closeLib"], ["sheet", "done"]];
     for (var i = 0; i < pairs.length; i++) { var o = document.getElementById(pairs[i][0]), b = document.getElementById(pairs[i][1]); if (o && !o.hidden && b) { b.click(); return true; } }
     return false;
   };
@@ -166,6 +166,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .src{color:var(--mute);font-size:15px}
 .try{margin-top:10px;border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--acc) 14%,transparent);font-size:15px}
 .try b{color:var(--acc)}
+.did{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;cursor:pointer}.did svg{width:20px;height:20px;fill:none;stroke:#FFB224;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dic.did1 .ic{fill:#FFB224;stroke:#101114}#dc{background:#FFB224;color:#101114}
+.did.on{background:#FFB224;color:#101114}.did.on svg{stroke:#101114}.did:focus-visible,.dck:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#goalBar{display:flex;align-items:center;gap:12px;max-width:470px;width:calc(100% - 24px);margin:10px auto 6px;padding:10px 14px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer}#goalBar[hidden]{display:none}#goalBar:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#goalBar>span{flex:1}#goalBar b{display:block;font-size:15px}#goalBar i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}#goalBar i::before{content:"";display:block;height:100%;width:var(--w);border-radius:4px;background:#FFB224;transition:width .4s}#goalBar small{flex:none;font-size:13px;color:var(--mute)}
+.gset{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 10px}.gset b{display:block;margin-bottom:8px}.gset .chips{gap:8px}.gset .chip{min-width:52px;justify-content:center;padding:0 12px}
+#gparty{position:fixed;inset:0;z-index:30;overflow:hidden;display:grid;place-items:center;background:rgba(0,0,0,.62)}#gparty[hidden]{display:none}
+.gcard{position:relative;z-index:2;background:var(--bg);color:var(--ink);border-radius:24px;padding:24px 22px;text-align:center;width:min(280px,72vw);animation:gin .5s cubic-bezier(.3,1.5,.5,1) both}.gcard h2{font-size:30px;line-height:1.1;margin:10px 0 6px}.gcard p{margin:0 0 18px;font-size:17px}.gcard .btn{width:100%;min-height:50px;background:#FFB224;color:#101114}.gcard>svg{width:72px;height:72px}
+@keyframes gin{from{transform:scale(.3);opacity:0}}
+.gside{position:absolute;top:var(--y);width:110px;height:110px;z-index:1;animation:gside 1.1s var(--d) cubic-bezier(.3,1.6,.5,1) infinite alternate both}.gside svg{width:100%;height:100%}.gside.l{left:-6px;--from:-130px}.gside.r{right:-6px;--from:130px}.gside.r svg{transform:scaleX(-1)}
+@keyframes gside{from{transform:translateX(var(--from)) scale(.6)}to{transform:none}}
+.gbit{position:absolute;top:64%;width:var(--s);height:calc(var(--s)*.6);border-radius:3px;background:var(--c);z-index:3;pointer-events:none;animation:gbit 1.8s var(--d) cubic-bezier(.15,.7,.5,1) both}.gbit.l{left:-16px}.gbit.r{right:-16px}
+@keyframes gbit{0%{transform:none;opacity:1}55%{transform:translate(var(--x),var(--up)) rotate(220deg);opacity:1}100%{transform:translate(calc(var(--x)*1.25),40vh) rotate(var(--rot));opacity:0}}
+@media(prefers-reduced-motion:reduce){.gbit{display:none}.gside,.gcard{animation:none}}
+.dsum{display:flex;gap:10px;margin:0 0 6px}.dsum div{flex:1;background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center;font-size:13px;color:var(--mute)}.dsum b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.dday{font-size:17px;margin:22px 0 2px}.drow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.drow>i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}.drow>div{flex:1}.drow small{display:block;color:var(--mute);font-size:14px}
+.dck{flex:none;width:46px;height:46px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--mute);margin-right:-8px;border-radius:12px}.dck span{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center}.dck span svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.5;opacity:0}.dck[aria-checked=true] span{background:#3b82f6;border-color:#3b82f6}.dck[aria-checked=true] svg{opacity:1}
+.dhint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;color:var(--mute);font-size:14px}
+#didBar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;max-width:536px;margin:0 auto;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px}#didBar[hidden]{display:none}#didBar button{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:inherit;font-weight:700;cursor:pointer}#didBar .red{background:#e5273c;color:#fff}#didBar .red:disabled{opacity:.5}#didBar span{flex:2;padding-left:10px;font-weight:700}
+#didit .wrap{padding-bottom:90px}
 .del{border:0;background:none;color:var(--mute);font-size:14px;padding:10px 0 0;cursor:pointer;text-decoration:underline}
 .burst{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;fill:#fff;filter:drop-shadow(0 4px 16px rgba(0,0,0,.4));pointer-events:none;animation:pop .8s ease-out forwards}
 @keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.12);opacity:1}60%{transform:scale(1);opacity:1}100%{opacity:0}}
@@ -259,6 +280,7 @@ textarea.in{min-height:110px;resize:vertical}
 <nav class="stories" id="stories" aria-label="Topics"></nav>
 <div class="tbar" id="tbar" hidden></div>
 <div class="seg" id="mode" role="group" aria-label="What to show. Tap one, or press and hold to add more"><button data-m="i" aria-pressed="true">Ideas</button><button data-m="q" aria-pressed="true">Book quotes</button><button data-m="l" aria-pressed="true">Lessons</button></div>
+<button id="goalBar" type="button" hidden></button>
 <section id="photoCta" class="cta" hidden><div><b>Add your own photos</b><span>Mix pictures from your phone in with the built-in ones. They show up behind the words.</span></div><label class="btn pri"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Add photos<input type="file" class="pick" accept="image/*" multiple></label><button class="x" id="ctaX" aria-label="Hide">×</button></section>
 <main id="feed" aria-label="Feed"></main>
 <div id="sent"></div>
@@ -268,7 +290,7 @@ textarea.in{min-height:110px;resize:vertical}
   <button class="ib" id="nTopics" aria-label="Choose topics"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
   <button class="ib" id="nAdd" aria-label="Add a post"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg></button>
   <button class="ib" id="nLib" aria-label="Photo library"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
-  <button class="ib" id="nSaved" aria-label="Saved"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <button class="ib" id="nDid" aria-label="I did it"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16.200 9.500"/></svg><span class="badge" id="dc"></span></button>
 </nav>
 
 <div id="sheet" class="ov" hidden>
@@ -322,6 +344,14 @@ textarea.in{min-height:110px;resize:vertical}
     <div id="savedBody"></div>
   </div>
 </div>
+
+<div id="didit" class="ov" hidden>
+  <div class="ovh"><h2>I did it</h2><button class="btn" id="closeDid">Close</button></div>
+  <div class="wrap" id="didBody"></div>
+  <div id="didBar" role="group" aria-label="Checked actions" hidden></div>
+</div>
+
+<div id="gparty" role="dialog" aria-modal="true" aria-label="Goal done" hidden></div>
 
 <div id="lib" class="ov" hidden>
   <div class="ovh"><h2 id="libTitle">Photo library</h2><button class="btn pri" id="closeLib">Done</button></div>
@@ -1077,6 +1107,7 @@ const seen=new Set(ld("seen",[]));
 let gen=ld("gen",[]).filter(p=>p&&T[p.t]);
 const favs=new Map(ld("favs",[]).filter(p=>p&&p.id&&T[p.t]).map(p=>[p.id,p]));
 const mine=new Map(ld("mine",[]).filter(p=>p&&p.id&&T[p.t]).map(p=>[p.id,p]));
+const dids=new Map(ld("dids",[]).filter(p=>p&&p.id&&T[p.t]&&p.y).map(p=>[p.id,p]));   // "Try this" steps marked done: {id,t,y,at}
 let aiOn=ld("ai",true);if(!ld("aiAuto",false)){aiOn=true;sv("ai",true);sv("aiAuto",true)}   // endless fresh posts are on, so the feed never runs out while online
 let sample=null,canSee=false,busy=false,cooldown=0,unlockShown=false;
  let kinds=ld("kinds",null);if(!Array.isArray(kinds)){const m=ld("mode","b");kinds=m==="q"?["q"]:m==="i"?["i"]:["i","q","l"]}kinds=["i","q","l"].filter(k=>kinds.includes(k));if(!kinds.length)kinds=["i","q","l"];
@@ -1151,8 +1182,8 @@ const card=p=>p.c?cardC(p):card0(p),card0=p=>{byId.set(p.id,p);const own=p.id[0]
  return `<article class="post${p.rv?" rv":""}" data-id="${esc(p.id)}" style="--acc:${acc(p.t)}">
 <div class="ph"><span class="av" style="--g:${grad(T[p.t][1])}"><span>${own?"<b>You</b>":avatar(p.t)}</span></span><span class="who"><b>${own?"You":esc(T[p.t][0])}</b><small>${p.rv?"Remember this? · saved "+esc(ago(p.at)):esc(own?T[p.t][0]:author(p))}</small></span>${own?"":`<button class="ib more" data-a="more" aria-label="More options for this post"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>`}</div>
 <div class="img">${art(p)}${p.rv?`<span class="vtag rvt">↺ Remember this?</span>`:""}</div>
-<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${x?`<button class="ib" data-a="pic" aria-label="Share as picture">${ISH}</button>`:""}${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Save">${IB}</button></div>
-<div class="cap"><p><b>${own?"You":esc(T[p.t][0])}</b>${capTxt}${p.s?` <span class="src">${own?"Credit: ":"From "}${esc(p.s)}</span>`:""}</p>${(p.y||LY.get(p.id))?`<div class="try"><b>Try this:</b> ${esc(p.y||LY.get(p.id))}</div>`:""}${own?`<button class="del" data-a="share">Share with everyone</button> <button class="del" data-a="del">Delete my post</button>`:""}</div></article>`};
+<div class="acts"><button class="ib heart${on?" on":""}" data-a="fav" aria-label="Like and save">${IH}</button><button class="ib" data-a="copy" aria-label="Copy text">${IP}</button>${x?`<button class="ib" data-a="pic" aria-label="Share as picture">${ISH}</button>`:""}${TTS&&x?`<button class="ib say${sayId===p.id?" on":""}" data-a="say" aria-label="${sayId===p.id?"Stop reading":"Read aloud"}">${IS}</button>`:""}<span class="sp"></span>${(p.y||LY.get(p.id))?didIcon(p.id):""}</div>
+<div class="cap"><p><b>${own?"You":esc(T[p.t][0])}</b>${capTxt}${p.s?` <span class="src">${own?"Credit: ":"From "}${esc(p.s)}</span>`:""}</p>${(p.y||LY.get(p.id))?`<div class="try"><b>Try this:</b> ${esc(p.y||LY.get(p.id))}${didBtn(p.id)}</div>`:""}${own?`<button class="del" data-a="share">Share with everyone</button> <button class="del" data-a="del">Delete my post</button>`:""}</div></article>`};
 
 const seenIO=new IntersectionObserver(es=>{for(const e of es){dwell(e);e.target.classList.toggle("live",e.isIntersecting);playVids(e.target,e.isIntersecting)}for(const e of es)if(e.isIntersecting){const id=e.target.dataset.id;if(id&&!seen.has(id)){seen.add(id);sv("seen",[...seen].slice(-4000))}}},{threshold:0.6});
 const sentIO=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:"1400px 0px"});
@@ -1237,7 +1268,13 @@ function more(){
 }
 function appendUnlock(){const el=document.createElement("article");el.className="post";el.style.setProperty("--acc","#3b82f6");
  el.innerHTML=`<div class="ph"><span class="av" style="--g:${grad(10)}"><span>${avatar("mindset")}</span></span><span class="who"><b>Spark</b><small>Your feed</small></span></div><div class="img">${art({id:"Uend",t:"mindset",m:"bolt",k:"i",x:"Keep going. There’s always more to learn.",s:""})}</div><div class="cap" style="padding-top:12px"><p><b>You’re all caught up on the built-in posts.</b> Turn on endless posts and Claude will keep writing new ones in your topics.</p><button class="btn pri" data-a="unlock" style="width:100%;margin-top:12px">Turn on endless posts</button></div>`;feed.appendChild(el)}
-function rebuild(){stopSay();feed.innerHTML="";PICK.clear();VPICK.clear();VRECENT.length=0;RECENT.length=0;queued.clear();unlockShown=false;more()}
+/* undo a refresh: the last few feeds are kept, posts and scroll place included, until the feed changes some other way */
+let past=[];
+const feedNow=()=>({els:[...feed.children],q:new Set(queued),y:window.scrollY});
+function undoRefresh(){const o=past.pop();if(!o){toast("Nothing to undo. Hold the logo to refresh");return}
+ stopSay();feed.replaceChildren(...o.els);queued.clear();o.q.forEach(id=>queued.add(id));refreshHearts();new Set(o.els.map(e=>e.dataset.id).filter(Boolean)).forEach(paintDid);
+ window.scrollTo({top:o.y});toast("Refresh undone")}
+function rebuild(keepPast){if(keepPast!==true)past=[];stopSay();feed.innerHTML="";PICK.clear();VPICK.clear();VRECENT.length=0;RECENT.length=0;queued.clear();unlockShown=false;more()}
 
 /* ---------- Claude-written posts ---------- */
 async function genMore(){
@@ -1272,8 +1309,49 @@ Return ONLY a JSON array of objects with keys topic, kind, text, source, try, pi
 }
 
 /* ---------- storage sync (Claude account) ---------- */
-let col=null,mineCol=null,wq=Promise.resolve(),warned=false;
+let col=null,mineCol=null,didCol=null,wq=Promise.resolve(),warned=false;
 const persistFavs=()=>{sv("favs",[...favs.values()]);$("fc").textContent=favs.size||""};
+/* ---------- I did it: mark a "Try this" done, and a page that lists them ---------- */
+const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7.500"/></svg>';
+function didBtn(id){const on=dids.has(id);return `<button class="did${on?" on":""}" data-a="did" aria-pressed="${on}">${CHK}${on?"You did it!":"I did it!"}</button>`}
+function didIcon(id){const on=dids.has(id);return `<button class="ib dic${on?" did1":""}" data-a="did" aria-pressed="${on}" aria-label="${on?"You did it. Tap to undo":"I did it"}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16.200 9.500"/></svg></button>`}
+const persistDids=()=>{sv("dids",[...dids.values()]);$("dc").textContent=dids.size||"";goalBar()};
+/* daily goal: how many "Try this" steps to do each day; 0 is off. Kept with the I did it list in the account */
+const GOALS=[0,1,3,5,10],SPK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 26 L20 14 M14 36 L30 33 M4 18 L6 4" stroke="#FFB224" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+let goal=(()=>{const g=ld("goal",null);return g&&GOALS.includes(g.n)?g:{n:3,at:0}})(),gT=[];
+const didToday=()=>{const k=new Date().toDateString();return [...dids.values()].filter(o=>new Date(o.at).toDateString()===k).length};
+function goalBar(){const b=$("goalBar"),n=didToday(),g=goal.n;b.hidden=!g;if(!g)return;const k=didStreak();b.style.setProperty("--w",Math.min(100,n/g*100)+"%");b.innerHTML=`<span><b>${n>=g?`Goal done for today${n>g?` (${n})`:""}`:`Today’s goal: ${n} of ${g}`}</b><i></i></span>${k>1?`<small>${k} days in a row</small>`:""}`}
+function setGoal(n){goal={n,at:Date.now()};sv("goal",goal);if(didCol)write(()=>didCol.doc("goal").set({goal:n,at:goal.at}));goalBar();renderDid();toast(n?`Goal set: ${n} a day`:"Goal turned off")}
+function gshoot(){const C=["#FFB224","#ff5a4e","#3b82f6","#24a877","#e8649a","#fff"],R=(a,b)=>a+Math.random()*(b-a),box=document.createElement("div");box.setAttribute("aria-hidden","true");
+ box.innerHTML=Array.from({length:44},(_,i)=>`<span class="gbit ${i%2?"r":"l"}" style="--s:${R(9,17)|0}px;--c:${C[i%6]};--d:${R(0,.35).toFixed(2)}s;--x:${(i%2?-1:1)*R(12,54)|0}vw;--up:${-R(12,60)|0}vh;--rot:${R(300,900)|0}deg"></span>`).join("");box.style.cssText="position:absolute;inset:0;z-index:3;pointer-events:none";$("gparty").append(box);setTimeout(()=>box.remove(),2400)}
+function gparty(){const n=didToday(),k=didStreak();$("gparty").innerHTML=[["l","8%",0],["r","8%",.2],["l","42%",.35],["r","42%",.1],["l","76%",.15],["r","76%",.4]].map(([c,y,d])=>`<span class="gside ${c}" style="--y:${y};--d:${d}s" aria-hidden="true">${SPK}</span>`).join("")+`<div class="gcard">${SPK}<h2>Goal done!</h2><p>${n} today.${k>1?` That’s <b>${k} days in a row</b>.`:" Nice work."}</p><button class="btn" id="gOk">Keep it going</button></div>`;
+ $("gparty").hidden=false;gT.forEach(clearTimeout);gT=[0,900,2000,3300].map(t=>setTimeout(()=>{if(!$("gparty").hidden)gshoot()},t));if(navigator.vibrate)try{navigator.vibrate([50,50,120])}catch(e){}$("gOk").focus({preventScroll:true})}
+const paintDid=id=>{const q=`.post[data-id="${CSS.escape(id)}"] `;document.querySelectorAll(q+".did").forEach(b=>b.outerHTML=didBtn(id));document.querySelectorAll(q+".dic").forEach(b=>b.outerHTML=didIcon(id))};
+function setDid(o,on){if(on){dids.set(o.id,o);if(didCol)write(()=>didCol.doc(o.id).set({t:o.t,y:o.y,at:o.at}))}else{dids.delete(o.id);if(didCol)write(()=>didCol.doc(o.id).delete())}persistDids();paintDid(o.id)}
+async function syncDids(){const rd=new Set();await pullAll(didCol,(id,v)=>{if(id==="goal"){rd.add(id);if(GOALS.includes(v.goal)&&(+v.at||0)>goal.at){goal={n:v.goal,at:+v.at};sv("goal",goal)}return}if(!T[v.t]||typeof v.y!=="string"||!v.y)return;rd.add(id);if(!dids.has(id))dids.set(id,{id,t:v.t,y:v.y,at:+v.at||0})});
+ for(const o of dids.values())if(!rd.has(o.id))write(()=>didCol.doc(o.id).set({t:o.t,y:o.y,at:o.at||Date.now()}));if(goal.at&&!rd.has("goal"))write(()=>didCol.doc("goal").set({goal:goal.n,at:goal.at}));persistDids();dids.forEach((o,id)=>paintDid(id));if(!$("didit").hidden)renderDid()}
+let didSel=null,didGone=[],didT=0;   // didSel: the checked ids, or null when not checking
+const dayKey=t=>new Date(t).toDateString();
+function dayName(t){const d=new Date(),k=dayKey(t);if(k===d.toDateString())return "Today";d.setDate(d.getDate()-1);if(k===d.toDateString())return "Yesterday";return new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
+function didStreak(){const has=new Set([...dids.values()].map(o=>dayKey(o.at))),d=new Date();let n=0;if(!has.has(d.toDateString()))d.setDate(d.getDate()-1);while(has.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+$("gparty").addEventListener("click",e=>{if(e.target.id==="gOk"||e.target.id==="gparty"){gT.forEach(clearTimeout);$("gparty").hidden=true;$("gparty").innerHTML=""}});
+$("goalBar").onclick=()=>$("nDid").click();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)goalBar()});   // a new day starts the count over
+function renderDid(){const a=[...dids.values()].sort((x,y)=>y.at-x.at),today=a.filter(o=>dayKey(o.at)===dayKey(Date.now())).length,k=didStreak();if(didSel)didSel=new Set(a.filter(o=>didSel.has(o.id)).map(o=>o.id));let last="";
+ $("didBody").innerHTML=(didSel?"":`<div class="gset"><b>Daily goal</b><div class="chips" role="group" aria-label="Daily goal">${GOALS.map(n=>`<button class="chip${n===goal.n?" on":""}" data-goal="${n}" aria-pressed="${n===goal.n}">${n||"Off"}</button>`).join("")}</div></div>`)+(a.length?`<div class="dsum"><div><b>${a.length}</b>done</div><div><b>${today}</b>today</div><div><b>${k}</b>day${k===1?"":"s"} in a row</div></div>${didSel?"":`<div class="dhint"><span>Hold one to check off a bunch.</span><button class="btn" id="didPick">Select</button></div>`}`+a.map(o=>{const d=dayName(o.at),h=d!==last?`<h3 class="dday">${d}</h3>`:"";last=d;const on=didSel&&didSel.has(o.id);
+  return `${h}<div class="drow" data-d="${esc(o.id)}" style="--c:hsl(${T[o.t][1]} 65% 50%)"><i></i><div>${esc(o.y)}<small>${esc(T[o.t][0])}, ${new Date(o.at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</small></div>${didSel?`<button class="dck" role="checkbox" aria-checked="${on}" aria-label="${esc(o.y)}"><span>${CHK}</span></button>`:`<button class="dck" data-dx="${esc(o.id)}" aria-label="Delete: ${esc(o.y)}"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>`}</div>`}).join("")
+  :`<div class="empty">Nothing here yet.<br>Do a “Try this,” then tap <b>I did it!</b> under the post.</div>`);
+ if(didSel){$("didBar").hidden=false;$("didBar").innerHTML=`<button id="didNo">Cancel</button><button id="didAll">${didSel.size===a.length?"Uncheck all":"Check all"}</button><button class="red" id="didDel"${didSel.size?"":" disabled"}>Delete${didSel.size?" "+didSel.size:""}</button>`}
+ else if(!didGone.length)$("didBar").hidden=true}
+function dropDids(ids){didGone=ids.map(id=>dids.get(id)).filter(Boolean);didGone.forEach(o=>setDid(o,false));didSel=null;renderDid();$("didBar").innerHTML=`<span>Deleted ${didGone.length}</span><button id="didUndo">Undo</button>`;$("didBar").hidden=false;clearTimeout(didT);didT=setTimeout(()=>{didGone=[];if(!didSel)$("didBar").hidden=true},8000)}
+function closeDid(){$("didit").hidden=true;didSel=null;didGone=[];clearTimeout(didT);$("didBar").hidden=true;navOn("nHome")}
+{let timer=0,held=false;const box=$("didBody"),flip=id=>{didSel.has(id)?didSel.delete(id):didSel.add(id);renderDid()};
+ $("nDid").onclick=()=>{didSel=null;renderDid();$("didit").hidden=false;$("didit").scrollTop=0;navOn("nDid")};$("closeDid").onclick=closeDid;
+ box.addEventListener("pointerdown",e=>{held=false;clearTimeout(timer);const w=e.target.closest("[data-d]");if(!w||didSel||e.target.closest("button"))return;timer=setTimeout(()=>{held=true;didGone=[];didSel=new Set([w.dataset.d]);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}renderDid()},450)});
+ for(const ev of ["pointerup","pointercancel","pointerleave"])box.addEventListener(ev,()=>clearTimeout(timer));$("didit").addEventListener("scroll",()=>clearTimeout(timer),{passive:true});
+ box.addEventListener("contextmenu",e=>{if(e.target.closest("[data-d]"))e.preventDefault()});
+ box.addEventListener("click",e=>{if(held){held=false;return}const gb=e.target.closest("[data-goal]");if(gb)return setGoal(+gb.dataset.goal);if(e.target.closest("#didPick")){didGone=[];didSel=new Set();return renderDid()}const x=e.target.closest("[data-dx]");if(x)return dropDids([x.dataset.dx]);const w=e.target.closest("[data-d]");if(w&&didSel)flip(w.dataset.d)});
+ $("didBar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="didNo"){didSel=null;renderDid()}else if(b.id==="didAll"){didSel=new Set(didSel.size===dids.size?[]:dids.keys());renderDid()}else if(b.id==="didDel")dropDids([...didSel]);else if(b.id==="didUndo"){didGone.forEach(o=>setDid(o,true));didGone=[];renderDid()}})}
 const persistMine=()=>{if(!sv("mine",[...mine.values()]))sv("mine",[...mine.values()].map(({img,...r})=>r))};
 const write=fn=>{wq=wq.then(fn).catch(()=>{if(!warned){warned=true;toast("Saved on this phone only for now")}})};
 function setFav(p,on){
@@ -1320,8 +1398,8 @@ $("savedTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]
 $("savedBody").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;const p=favs.get(b.dataset.open)||mine.get(b.dataset.open);if(!p)return;
  $("savedBody").innerHTML=`<button class="btn" id="backGrid" style="margin-bottom:10px">← All ${tab==="saved"?"saved":"my posts"}</button>`+card(p)});
 $("savedBody").addEventListener("click",e=>{if(e.target.id==="backGrid")renderSaved()});
-const openSaved=()=>{renderSaved();$("saved").hidden=false;navOn("nSaved")};
-$("tSaved").onclick=openSaved;$("nSaved").onclick=openSaved;
+const openSaved=()=>{renderSaved();$("saved").hidden=false;navOn("tSaved")};
+$("tSaved").onclick=openSaved;
 $("closeSaved").onclick=()=>{$("saved").hidden=true;navOn("nHome");refreshHearts()};
 const refreshHearts=()=>feed.querySelectorAll(".post[data-id]").forEach(el=>{const on=favs.has(el.dataset.id);el.querySelectorAll(".heart").forEach(b=>b.classList.toggle("on",on))});
 
@@ -1361,7 +1439,7 @@ $("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(sqT);run
 $("tSearch").onclick=()=>{$("search").hidden=false;runSearch();setTimeout(()=>$("sq").focus(),60)};
 $("closeSearch").onclick=()=>{$("search").hidden=true};
 /* ---------- back up and restore ---------- */
-const BK_KEYS=["favs","mine","custom","pins","topics","kinds","learnOn","rvOn","tscore","rev","tuse","tsort","tz","vidOn","sayRate","defOn","defOff","ai","aiAuto","hidden"];
+const BK_KEYS=["favs","mine","dids","goal","custom","pins","topics","kinds","learnOn","rvOn","tscore","rev","tuse","tsort","tz","vidOn","sayRate","defOn","defOff","ai","aiAuto","hidden"];
 const bkApp=()=>{const A=window.SparkAndroid;return A&&typeof A.saveBegin==="function"?A:null};
 function bkSetup(){const A=window.SparkAndroid,ok=!A||bkApp();$("bkSave").disabled=!ok;$("bkRestoreL").style.display=ok?"":"none";
  if(!ok)$("bkNote").textContent="To back up your saves, install the newest Spark app.";}
@@ -1379,11 +1457,11 @@ window.sparkSaved=ok=>{toast(ok?"Backup saved":"Backup not saved")};
 async function restore(file){if(!file)return;let j;try{j=JSON.parse(await file.text())}catch(e){toast("That isn’t a Spark backup file");return}
  if(!j||j.app!=="spark-feed"||typeof j.data!=="object"){toast("That isn’t a Spark backup file");return}
  const d=j.data,n={favs:0,mine:0,photos:0};const byKey=(a,k)=>new Map((Array.isArray(a)?a:[]).filter(x=>x&&x[k]).map(x=>[x[k],x]));
- for(const key of ["favs","mine"]){const cur=byKey(ld(key,[]),"id");for(const [id,x] of byKey(d[key],"id"))if(!cur.has(id)){cur.set(id,x);n[key]++}sv(key,[...cur.values()])}
+ for(const key of ["favs","mine","dids"]){const cur=byKey(ld(key,[]),"id");for(const [id,x] of byKey(d[key],"id"))if(!cur.has(id)){cur.set(id,x);n[key]++}sv(key,[...cur.values()])}
  {const cur=byKey(ld("custom",[]),"k");for(const [k,x] of byKey(d.custom,"k"))if(!cur.has(k))cur.set(k,x);sv("custom",[...cur.values()])}
  for(const key of ["pins","topics","defOff"]){const cur=ld(key,null);if(Array.isArray(d[key]))sv(key,cur?[...new Set(cur.concat(d[key]))]:d[key])}
  for(const key of ["tscore","rev","tuse","hidden"])if(d[key]&&typeof d[key]==="object")sv(key,Object.assign({},d[key],ld(key,{})));
- for(const key of ["kinds","learnOn","rvOn","tsort","tz","vidOn","sayRate","defOn","ai","aiAuto"])if(d[key]!==undefined&&ld(key,undefined)===undefined)sv(key,d[key]);
+ for(const key of ["goal","kinds","learnOn","rvOn","tsort","tz","vidOn","sayRate","defOn","ai","aiAuto"])if(d[key]!==undefined&&ld(key,undefined)===undefined)sv(key,d[key]);
  if(Array.isArray(j.photos)&&j.photos.length){const have=new Set(phot.map(x=>x.id)),add=j.photos.filter(x=>x&&x.id&&okImg(x.img)&&!have.has(x.id));n.photos=add.length;
   if(add.length){try{if(PDB.on)await PDB.putMany(add);else{phot=phot.concat(add);persistPhot()}}catch(e){toast("Couldn’t restore the photos");return}}}
  toast(`Restored ${n.favs} saved post${n.favs===1?"":"s"}${n.mine?`, ${n.mine} of your posts`:""}${n.photos?`, ${n.photos} photos`:""}. Reloading…`);setTimeout(()=>location.reload(),1600)}
@@ -1393,10 +1471,10 @@ $("nTopics").addEventListener("click",()=>{hidNote();bkSetup()});
 const plural=(n,w)=>n+" new "+w+(n===1?"":"s");
 async function refreshFeed(){const b=document.querySelector(".logo");if(b.classList.contains("rf"))return;b.classList.add("rf");window.__refreshAt=Date.now();
  let n=0,ph=0;try{[n,ph]=await Promise.all([loadDaily().catch(()=>0),loadPhotos().catch(()=>0)])}catch(e){}
- rebuild();window.scrollTo({top:0,behavior:"smooth"});
+ const was=feedNow();rebuild(true);if(was.els.length)past=past.concat(was).slice(-5);window.scrollTo({top:0,behavior:"smooth"});
  const A=window.SparkAndroid;
  if(A&&typeof A.checkUpdate==="function"){try{A.checkUpdate()}catch(e){toast("Feed refreshed")}}
- else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed");
+ else toast(n||ph?"Feed refreshed: "+[n?plural(n,"post"):"",ph?plural(ph,"photo"):""].filter(Boolean).join(" and "):"Feed refreshed. Tap the logo to undo");
  setTimeout(()=>b.classList.remove("rf"),A?1500:700)}
 $("picDl").onclick=savePic;
 $("nTopics").addEventListener("click",()=>{$("rvtog").checked=rvOn;$("lrtog").checked=learnOn;lrNote()});
@@ -1448,7 +1526,7 @@ $("aitog").onchange=e=>{aiOn=e.target.checked;sv("ai",aiOn);if(aiOn){cooldown=0;
   if(kinds.length===1&&kinds[0]===k)return;setKinds([k])});
 $("done").onclick=()=>{if(!draft.length)draft=TK();const ch=draft.join()!==topics.join();topics=draft;sv("topics",topics);$("sheet").hidden=true;navOn("nHome");if(ch||libDirty){libDirty=false;if(ch)focusT=null;renderStories();rebuild();window.scrollTo({top:0})}};
 const navOn=id=>document.querySelectorAll(".nav .ib").forEach(b=>b.classList.toggle("on",b.id===id));
-$("nHome").onclick=()=>{["sheet","saved","add","lib"].forEach(i=>$(i).hidden=true);$("libEdit").hidden=true;navOn("nHome");if(libDirty){libDirty=false;rebuild()}window.scrollTo({top:0,behavior:"smooth"})};
+$("nHome").onclick=()=>{if(!$("didit").hidden)closeDid();["sheet","saved","add","lib"].forEach(i=>$(i).hidden=true);$("libEdit").hidden=true;navOn("nHome");if(libDirty){libDirty=false;rebuild()}window.scrollTo({top:0,behavior:"smooth"})};
 
 /* ---------- add a post ---------- */
 let upBlob=null,upData="";
@@ -1561,6 +1639,7 @@ async function onPost(e){
  const post=e.target.closest(".post[data-id]");if(!post){const u=e.target.closest("[data-a=unlock]");if(u){aiOn=true;sv("ai",true);cooldown=0;u.disabled=true;u.textContent="Turning on…";genMore()}return}
  const p=byId.get(post.dataset.id)||favs.get(post.dataset.id)||mine.get(post.dataset.id);if(!p)return;const b=e.target.closest("[data-a]");
  if(b){const a=b.dataset.a;
+  if(a==="did"){const on=!dids.has(p.id);setDid({id:p.id,t:p.t,y:String(p.y||LY.get(p.id)||""),at:Date.now()},on);if(on)bump(p.t,3);if(on&&goal.n&&didToday()===goal.n)gparty();else toast(on?(goal.n&&didToday()<goal.n?`Nice! ${goal.n-didToday()} to go today`:`Nice! ${dids.size} done`):"Taken off your list");return}
   if(a==="fav"){const on=!favs.has(p.id);setFav(p,on);if(on)bump(p.t,3);document.querySelectorAll(`.post[data-id="${CSS.escape(p.id)}"] .heart`).forEach(x=>x.classList.toggle("on",on));if(on)toast("Saved")}
   else if(a==="say"){if(sayId!==p.id)bump(p.t,1);say(p)}
   else if(a==="pic")sharePic(p,b.closest(".post"));
@@ -1573,19 +1652,19 @@ async function onPost(e){
 }
 feed.addEventListener("click",onPost);$("savedBody").addEventListener("click",onPost);$("searchBody").addEventListener("click",onPost);
 
-persistFavs();renderStories();more();
+persistFavs();persistDids();renderStories();more();
 
-/* ---------- press and hold the logo: the tagline flashes ---------- */
-{const lg=document.querySelector(".logo");let hold=0,last=0;
- const flash=()=>{last=Date.now();const w=lg.querySelector(".lgw");w.classList.remove("zap");void w.offsetWidth;w.classList.add("zap");
+/* ---------- hold the logo: the tagline flashes and the feed refreshes. Tap it: undo the refresh ---------- */
+{const lg=document.querySelector(".logo");let hold=0,last=0,held=false;
+ const flash=()=>{last=Date.now();held=true;refreshFeed();const w=lg.querySelector(".lgw");w.classList.remove("zap");void w.offsetWidth;w.classList.add("zap");
   const t=lg.querySelector(".lgt");if(t&&getComputedStyle(t).display!=="none"){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");return}
   let f=lg.querySelector(".lgflash");if(f)f.remove();f=document.createElement("span");f.className="lgflash";f.setAttribute("role","status");f.textContent="One spark can light the way.";lg.appendChild(f);setTimeout(()=>f.remove(),2900)};
- lg.addEventListener("pointerdown",()=>{clearTimeout(hold);hold=setTimeout(flash,450)});
+ lg.addEventListener("pointerdown",()=>{held=false;clearTimeout(hold);hold=setTimeout(flash,450)});
  for(const ev of ["pointerup","pointerleave","pointercancel"])lg.addEventListener(ev,()=>clearTimeout(hold));
  lg.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(hold);if(Date.now()-last>800)flash()});
- lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Tap to refresh the feed");lg.tabIndex=0;
- lg.addEventListener("click",()=>{if(Date.now()-last<800)return;refreshFeed()});
- lg.addEventListener("keydown",e=>{if(e.key==="Enter")refreshFeed()});}
+ lg.setAttribute("role","button");lg.setAttribute("aria-label","Spark. Hold to refresh the feed, tap to undo");lg.tabIndex=0;
+ lg.addEventListener("click",()=>{if(held){held=false;return}undoRefresh()});
+ lg.addEventListener("keydown",e=>{if(e.key==="Enter")refreshFeed();else if(e.key==="Backspace")undoRefresh()});}
 
 /* ---------- Android app: new quotes from ZenQuotes when the built-in posts run out and the phone is online ---------- */
 var ZQ_TOPICS=[[/\b(god|lord|jesus|christ|faith|pray|prayer|heaven|spirit|soul|grace)\b/,"faith"],[/\b(stock|market|trade|trader|trading|specul)/,"trading"],[/\b(money|wealth|rich|poor|riches|spend|saving|debt|invest|fortune)/,"money"],[/\b(business|company|customer|entrepreneur|profit|product)/,"business"],[/\b(child|children|parent|mother|father|son|daughter|family)/,"parenting"],[/\b(run|runs|running|race|marathon|mile)\b/,"running"],[/\b(exercise|strength|strong|muscle|fitness|sweat)/,"workout"],[/\b(health|sleep|rest|breath|body)\b/,"health"],[/\b(game|games|sport|sports|athlete|athletes|coach|player|players|champion|champions|win|winning|winner|ball|team|teams)\b/,"sports"],[/\b(lead|leader|leadership|team|command)/,"leadership"],[/\b(learn|learning|knowledge|study|read|reading|book|teach|teacher|wisdom|wise)/,"learning"],[/\b(habit|habits|routine|daily|every day)/,"habits"],[/\b(discipline|self-control|willpower|effort|hard work|persist)/,"discipline"],[/\b(focus|attention|distract|concentrat|present moment)/,"focus"],[/\b(obstacle|fail|failure|adversity|struggle|hardship|difficult|courage|fear|pain)/,"obstacles"],[/\b(listen|speak|speech|words|talk|conversation|silence)/,"communication"],[/\b(friend|friends|people|others|kindness|kind|love|relationship)/,"social"],[/\b(calm|virtue|patience|patient|accept|death|die|control)/,"stoic"],[/\b(mind|think|thought|thoughts|emotion|feel|feeling|happiness|happy)/,"psychology"],[/\b(advice|plan|planning|future|retire)/,"advising"]];
@@ -1819,7 +1898,7 @@ setTimeout(startAcct,150);
 const noAI=()=>{$("aitog").disabled=true;$("ainote").textContent="Endless fresh posts aren’t available in this view, so the feed reshuffles the built-in posts when you reach the end."};
 if(window.claude&&typeof claude.use==="function"){
  claude.use("sample").then(async s=>{sample=s||null;if(!sample){noAI();return}try{const l=sample.limits?await sample.limits():null;canSee=!!(l&&l.images)}catch(e){}if(upBlob)$("readIt").hidden=!canSee;if(nearEnd())more()}).catch(noAI);
- (async()=>{try{const u=await claude.use("user");const id=u?await u.id():null;if(!id)return;const d=await claude.use("db");if(!d)return;col=d.collection("data/users/"+id);mineCol=d.doc("data/users/"+id+"/profile").collection("mine");photoCol=d.doc("data/users/"+id+"/profile").collection("photos");await sync();await syncPhot()}catch(e){}})();
+ (async()=>{try{const u=await claude.use("user");const id=u?await u.id():null;if(!id)return;const d=await claude.use("db");if(!d)return;col=d.collection("data/users/"+id);mineCol=d.doc("data/users/"+id+"/profile").collection("mine");didCol=d.doc("data/users/"+id+"/profile").collection("dids");photoCol=d.doc("data/users/"+id+"/profile").collection("photos");await sync();await syncDids();await syncPhot()}catch(e){}})();
 }else noAI();
 }
 </script>
